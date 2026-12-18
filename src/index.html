@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none';">
+<title>Mi&amp;Me · 咪咪之家</title>
+<style>@@CSS@@</style>
+</head>
+<body class="home-cover">
+<header id="topHeader">
+ <div class="topbar-in">
+  <button id="brand" class="brand" type="button">
+   <span class="seal" data-icon="PawPrint"></span>
+   <span class="brand-text"><b>Mi&amp;Me 咪咪之家</b><small>桌面陪伴 · 宠物肖像画室</small></span>
+  </button>
+  <nav aria-label="主导航">
+   <button class="soft" id="navDesktop" type="button"><i data-icon="Monitor"></i><span>桌面陪伴</span></button>
+   <button class="soft" id="navHouse" type="button"><i data-icon="House"></i><span>咪咪之家</span></button>
+   <button class="soft" id="load" type="button"><i data-icon="FolderOpen"></i><span>打开档案</span></button>
+   <button class="soft" id="manual" type="button"><i data-icon="CircleHelp"></i><span>使用说明</span></button>
+  </nav>
+ </div>
+</header>
+
+<main id="shellMain">
+ <!-- 1. Cover (Preserved v5 Beloved Composition + PawTrait Gallery Palette) -->
+ <section id="cover" aria-label="Mi&amp;Me 咪咪之家封面">
+  <div class="intro">
+   <h1>我要钻进电脑里，<br>在你上班时候<br>也守护你哦！<img id="paw" alt="猫爪"></h1>
+   <p>从一张照片开始，<br>让你家的猫也住进桌面与温馨小屋。</p>
+   <button id="start" class="primary big" type="button"><i data-icon="Palette"></i><span>进入宠物肖像画室</span><i data-icon="ArrowRight"></i></button>
+   <div class="cover-links">
+    <button class="link" id="example" type="button"><i data-icon="Cat"></i><span>先和青蛙玩一会儿</span><i data-icon="ChevronRight"></i></button>
+    <button class="link" id="enterHomeCover" type="button"><i data-icon="House"></i><span>进入咪咪之家</span><i data-icon="ChevronRight"></i></button>
+   </div>
+  </div>
+  <div class="artwork">
+   <div class="pair">
+    <button id="greeter" title="摸摸青蛙" aria-label="摸摸青蛙" type="button"><canvas></canvas></button>
+    <button id="houseBtn" title="进入咪咪之家" aria-label="进入咪咪之家" type="button"><img alt="咪咪之家小屋" id="cottage"></button>
+   </div>
+  </div>
+ </section>
+
+ <!-- 2. Portrait & Pet Studio (Exact PawTrait Gallery Studio, ZERO AI Prompt Clutter!) -->
+ <section id="studio" aria-label="宠物卡通肖像画室" hidden>
+  <div class="studio-top">
+   <button id="backCover" class="studio-back" type="button"><i data-icon="ArrowLeft"></i><span>回到封面</span></button>
+   <span class="studio-kicker"><i data-icon="Palette"></i><span>爪印肖像画室 · 装裱肖像与桌面陪伴一体</span></span>
+  </div>
+
+  <div class="workspace">
+   <!-- Left: PawTrait Gallery Framing & Motion Preview Canvas -->
+   <div class="stage-col">
+    <div class="stage-bar">
+     <div class="seg" role="tablist" aria-label="画布预览模式">
+      <button id="modeFramed" role="tab" aria-selected="true" type="button"><i data-icon="Frame"></i><span>装裱肖像</span></button>
+      <button id="modeMotion" role="tab" aria-selected="false" type="button"><i data-icon="Play"></i><span>动态预览</span></button>
+     </div>
+     <div class="stage-tools">
+      <button id="compare" class="chip-btn" type="button" disabled><i data-icon="Images"></i><span>对照实拍</span></button>
+      <button id="btnStickerEdge" class="chip-btn" type="button" hidden><i data-icon="Sparkles"></i><span>白边贴纸：关</span></button>
+     </div>
+    </div>
+
+    <div class="canvas-stage" id="canvasStage">
+     <div class="canvas-badge" id="canvasBadge">拍立得纪念卡 · 1200×1500</div>
+     <canvas id="portraitCanvas" width="1200" height="1500" aria-label="宠物卡通肖像画预览"></canvas>
+
+     <div class="motion-wrap" id="motionWrap" hidden>
+      <button id="playCat" title="摸摸猫咪" aria-label="摸摸猫咪" type="button"><canvas></canvas></button>
+      <div class="motion-bar" id="actions" aria-label="连贯动作试玩">
+       <button data-act="pet" type="button"><i data-icon="HandHeart"></i>摸头</button>
+       <button data-act="wave" type="button"><i data-icon="Hand"></i>招手</button>
+       <button data-act="tilt" type="button"><i data-icon="Cat"></i>歪头</button>
+       <button data-act="stretch" type="button"><i data-icon="Sun"></i>伸懒腰</button>
+       <button data-act="jump" type="button"><i data-icon="Feather"></i>跳跳</button>
+       <button data-act="nap" type="button"><i data-icon="Moon"></i>打盹</button>
+      </div>
+     </div>
+
+     <div class="ref-overlay" id="ref" hidden>
+      <img id="mainRef" alt="宠物实拍对照">
+      <span class="ref-cap">实拍原图对照 · 点击返回画布</span>
+     </div>
+
+     <div class="busy-overlay" id="busyOverlay" hidden role="status">
+      <span class="spin" data-icon="LoaderCircle"></span>
+      <b>正在自动抠图去背…</b>
+      <small>全部像素运算均在你的本机完成</small>
+     </div>
+    </div>
+
+    <div class="frame-strip" id="frameStrip" role="radiogroup" aria-label="选择装裱画幅">
+     <button data-frame="polaroid" aria-checked="true" type="button"><i data-icon="Camera"></i><b>拍立得</b><small>纪念卡片</small></button>
+     <button data-frame="museum" aria-checked="false" type="button"><i data-icon="Frame"></i><b>美术馆金框</b><small>复古装裱</small></button>
+     <button data-frame="avatar" aria-checked="false" type="button"><i data-icon="CircleUserRound"></i><b>社交头像</b><small>1:1 圆形</small></button>
+     <button data-frame="wallpaper" aria-checked="false" type="button"><i data-icon="Smartphone"></i><b>手机壁纸</b><small>9:19.5 锁屏</small></button>
+     <button data-frame="sticker" aria-checked="false" type="button"><i data-icon="Sticker"></i><b>透明贴纸</b><small>手账/表情</small></button>
+    </div>
+   </div>
+
+   <!-- Right: Clean PawTrait Inspector (ZERO AI Prompt / API Clutter) -->
+   <aside class="inspector" aria-label="装裱与风格定制">
+    <div class="ins-head">
+     <h2>装裱与风格</h2>
+     <small>选好后直接带进桌面与小屋</small>
+    </div>
+
+    <div class="group">
+     <div class="group-head"><b>切换演示样例</b><small>也可直接导入你的作品</small></div>
+     <div class="sample-pills" id="samplePills">
+      <button data-sample="origin" aria-pressed="true" type="button">狸花·原画</button>
+      <button data-sample="trial" aria-pressed="false" type="button">狸花·手绘</button>
+      <button data-sample="black" aria-pressed="false" type="button">小黑猫</button>
+     </div>
+     <div class="import-row">
+      <button id="importPicture" class="import-btn" type="button"><i data-icon="Upload"></i>导入肖像 / .mimepet</button>
+      <button id="btnPickRef" class="import-btn" type="button"><i data-icon="ImagePlus"></i>选实拍对照照</button>
+     </div>
+    </div>
+
+    <div class="group">
+     <div class="group-head"><b>铭文与签名</b><small>同步到桌宠与拍立得/金框</small></div>
+     <div class="two-fields">
+      <label>宠物名字<input id="inpName" type="text" maxlength="24" value="青蛙" autocomplete="off"></label>
+      <label>纪念日期 / 副标<input id="inpSub" type="text" maxlength="28" value="2026.02.10 · 小狸花" autocomplete="off"></label>
+     </div>
+    </div>
+
+    <div class="group">
+     <div class="group-head"><b>画廊背景</b><small>纯色、纸纹或手绘意境</small></div>
+     <div class="bg-swatches" id="bgSwatches">
+      <button data-bg="sky" aria-pressed="true" title="星月雪原" type="button"><span class="sw sw-sky"></span>星月</button>
+      <button data-bg="linen" aria-pressed="false" title="棉麻暖纸" type="button"><span class="sw" style="background:#f5efe4"></span>棉纸</button>
+      <button data-bg="rose" aria-pressed="false" title="欧式玫瑰" type="button"><span class="sw" style="background:#f6e3e0"></span>玫瑰</button>
+      <button data-bg="sage" aria-pressed="false" title="鼠尾草绿" type="button"><span class="sw" style="background:#dde9df"></span>青苔</button>
+      <button data-bg="dusk" aria-pressed="false" title="月夜深蓝" type="button"><span class="sw" style="background:#263246"></span>月夜</button>
+      <button data-bg="butter" aria-pressed="false" title="奶油鹅黄" type="button"><span class="sw" style="background:#f8edd2"></span>奶油</button>
+     </div>
+    </div>
+
+    <div class="group">
+     <div class="group-head"><b>手绘质感滤镜</b><small>非破坏性调色 · 同步至桌面小屋</small></div>
+     <div class="style-pills" id="stylePills">
+      <button data-style="original" aria-pressed="true" type="button">原画</button>
+      <button data-style="water" aria-pressed="false" type="button">清透水彩</button>
+      <button data-style="crayon" aria-pressed="false" type="button">浓郁蜡笔</button>
+      <button data-style="pencil" aria-pressed="false" type="button">柔和彩铅</button>
+      <button data-style="oil" aria-pressed="false" type="button">暖调油画</button>
+     </div>
+     <div class="slider-row">
+      <label for="rngSat">色彩浓度</label>
+      <input id="rngSat" type="range" min="25" max="100" value="85">
+      <output id="outSat">85%</output>
+     </div>
+     <div class="slider-row">
+      <label for="rngZoom">主体缩放</label>
+      <input id="rngZoom" type="range" min="70" max="125" value="100">
+      <output id="outZoom">100%</output>
+     </div>
+    </div>
+
+    <div id="feedback" hidden role="alert"><span id="reason"></span><button class="icon" id="clearError" data-icon="X" aria-label="关闭提示" type="button"></button></div>
+
+    <div class="ins-foot">
+     <button class="primary" id="applyToWorld" type="button" style="width:100%"><i data-icon="House"></i><span>带它进桌面与小屋</span></button>
+     <div class="export-row">
+      <button class="secondary" id="exportFramedBtn" type="button"><i data-icon="Download"></i>导出高清肖像</button>
+      <button class="secondary" id="exportBtn" type="button"><i data-icon="Package"></i>更多格式…</button>
+     </div>
+    </div>
+   </aside>
+  </div>
+ </section>
+</main>
+
+<!-- Mobile Sticky Action Bar inside Studio -->
+<div class="mobile-dock" aria-label="手机快捷操作">
+ <button id="mobExport" type="button"><i data-icon="Download"></i><span>保存肖像</span></button>
+ <button id="mobApply" class="pri" type="button"><i data-icon="House"></i><span>进桌面与小屋</span></button>
+</div>
+
+<!-- 1280x720 Scaled Interactive Stage (EXACT v5 Desktop Companion + Mi&Me House + Photo Wall + Gifts + Garden!) -->
+<div id="stageWrap" hidden>
+ <div id="stage">
+  <main id="stageApp"></main>
+  <div id="overlay"></div>
+ </div>
+</div>
+
+<input type="file" accept="image/png,image/jpeg,image/webp,.heic,.heif" id="uploads" hidden>
+<input type="file" id="profileInput" accept=".json,.mimepet,.png,.jpg,.jpeg,.webp" hidden>
+<input type="file" id="storyPicInput" accept="image/jpeg,image/png,image/webp,.heic,.heif" hidden>
+
+<dialog id="help">
+ <div class="row"><h2>使用说明</h2><button class="icon close" aria-label="关闭" data-icon="X" type="button"></button></div>
+ <h3>1. 宠物肖像画室</h3>
+ <p>点击封面「进入宠物肖像画室」即可为小猫装裱拍立得纪念卡、美术馆金框、圆形社交头像、手机锁屏壁纸与透明贴纸，并实时调整水彩/蜡笔/油画手绘质感，或切换「动态预览」试玩 6 种连贯手绘动作。也可以直接导入你在独立产品「爪印肖像馆」导出的 <code>.mimepet</code> 档案或手绘作品。</p>
+ <h3>2. 安静桌面与咪咪之家</h3>
+ <p>点击「带它进桌面与小屋」后，小猫会立刻同步住进右下角安静桌面和咪咪之家小屋。小屋完整保留 4 套手绘主题、客厅照片墙与成长时间线、后花园，以及圣诞树拆礼物和下班清单（支持导出 <code>.ics</code> 日历提醒）。</p>
+ <details>
+  <summary>数据隐私与本机保存说明</summary>
+  <p id="privacyNote">所有照片、故事与设置均仅保存在你的本机浏览器，不上传任何服务器。</p>
+ </details>
+</dialog>
+
+<dialog id="downloads">
+ <div class="row"><h2>导出肖像与桌宠档案</h2><button class="icon close" aria-label="关闭" data-icon="X" type="button"></button></div>
+ <p>所有渲染与打包均在本机浏览器直接完成，不会上传或打包你的原始实拍照片。</p>
+ <button data-save="framed" type="button"><i data-icon="Frame"></i><span><b>当前装裱肖像（高清 PNG）</b><small>按当前选中的拍立得 / 美术馆金框 / 圆形头像 / 手机壁纸 / 模切贴纸导出成品</small></span><i data-icon="Download"></i></button>
+ <button data-save="png" type="button"><i data-icon="Sticker"></i><span><b>透明底高清宠物图（PNG）</b><small>无背景透明全身立绘，适合做贴纸或二次排版</small></span><i data-icon="Download"></i></button>
+ <button data-save="mimepet" id="saveMimepet" type="button"><i data-icon="MonitorDown"></i><span><b>Mi&amp;Me 桌宠档案（.mimepet）</b><small>可用于 Mac 桌面应用或与独立产品「爪印肖像馆」互通</small></span><i data-icon="Download"></i></button>
+ <button data-save="html" id="saveHtml" type="button"><i data-icon="FileDown"></i><span><b>离线可互动单页（.html）</b><small>发给朋友或双击打开，离线也能摸头、招手、歪头和打盹</small></span><i data-icon="Download"></i></button>
+ <button data-save="parts" id="saveParts" type="button"><i data-icon="Images"></i><span><b>四格部件原画（PNG）</b><small>保存已去背的 2×2 透明四格图，便于长期归档</small></span><i data-icon="Download"></i></button>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script id="engine">@@ENGINE@@</script>
+<script>/* @@LICENSE@@ */
+const art = @@ASSETS@@, icons = @@ICONS@@;
+@@PORTABLE@@
+@@JS@@
+</script>
+</body>
+</html>

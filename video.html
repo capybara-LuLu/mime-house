@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>MiMepet咪咪之家 · 33 秒实机宣传片</title>
+<style>
+:root{
+  --bg:#f7f3ec;
+  --surface:#ffffff;
+  --surface-soft:#f1ebe1;
+  --ink:#1f1a17;
+  --ink-muted:#665b52;
+  --border:rgba(36,28,22,.10);
+  --accent:#275947;
+  --accent-hover:#1d4637;
+  --accent-soft:#e8f1ed;
+  --serif:"Songti SC","SimSun",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100svh;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:10;background:rgba(247,243,236,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.head-in{max-width:1080px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.brand b{font-family:var(--serif);font-size:17px;display:block;line-height:1.15}
+.brand small{font-size:11.5px;color:var(--ink-muted);display:block}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;transition:all .16s ease;white-space:nowrap}
+.btn-pri{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(39,89,71,.24)}
+.btn-pri:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn-out{background:#fff;border:1px solid var(--border);color:var(--ink)}
+.btn-out:hover{background:var(--surface-soft)}
+
+main{flex:1;max-width:1040px;width:100%;margin:0 auto;padding:28px 20px 56px;display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:34px;align-items:center}
+.player-shell{position:relative;border-radius:22px;overflow:hidden;background:#14110f;aspect-ratio:3/4;box-shadow:0 22px 56px rgba(32,24,18,.18);border:1px solid var(--border)}
+.player-shell video{width:100%;height:100%;object-fit:cover;display:block}
+.copy{display:flex;flex-direction:column;gap:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600}
+h1{font-family:var(--serif);font-size:clamp(26px,3.2vw,36px);line-height:1.32;letter-spacing:.01em}
+.lead{font-size:15px;color:var(--ink-muted);line-height:1.72}
+.chapters{list-style:none;display:grid;gap:9px;margin:4px 0}
+.chapters li{display:flex;align-items:baseline;gap:10px;padding:10px 13px;border-radius:12px;background:#fff;border:1px solid var(--border);font-size:14px}
+.chapters b{font-variant-numeric:tabular-nums;color:var(--accent);font-size:12.5px;flex:none}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ctas .btn{min-height:46px;padding:10px 22px;font-size:15px}
+footer{text-align:center;padding:18px;font-size:12.5px;color:var(--ink-muted);border-top:1px solid var(--border)}
+
+@media(max-width:780px){
+  .head-in{padding:10px 14px}
+  .brand b{white-space:nowrap;font-size:15.5px}
+  .nav-links .btn-out{display:none}
+  main{grid-template-columns:1fr;gap:22px;padding:18px 16px 40px}
+  .player-shell{max-width:340px;width:100%;margin:0 auto}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <a class="brand" href="./index.html">
+      <span class="seal">Mi</span>
+      <span><b>MiMepet咪咪之家</b><small>v9 · 33 秒实机宣传片</small></span>
+    </a>
+    <nav class="nav-links">
+      <a class="btn btn-out" href="./actions.html">18 种动作体验</a>
+      <a class="btn btn-pri" href="./index.html">进入咪咪之家</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="player-shell">
+    <video controls playsinline preload="metadata" poster="./screenshots/promo-poster.jpg">
+      <source src="./video/mime-promo.mp4" type="video/mp4">
+      您的浏览器暂不支持 HTML5 视频播放。
+    </video>
+  </div>
+
+  <div class="copy">
+    <span class="pill">实机录屏宣传片 · 00:33（含 BGM）</span>
+    <h1>把我的小狸花，<br>做成电脑里的电子桌宠。</h1>
+    <p class="lead">从一张真实猫照出发，打造 100% 免费、纯离线运行的 AI 桌面宠物与数字小屋。视频完整记录了第九版在真实 Mac 桌面上的 18 项互动、宠物肖像画室、奶油花园 18 图照片墙与窗口跟随实测效果。</p>
+    <ul class="chapters">
+      <li><b>00:00</b><span>Mac 桌面实机右键菜单：18 种高拟真动作一键呼出</span></li>
+      <li><b>00:04</b><span>欢迎封面与宠物肖像画室：写实/水彩双风格与 5 种装裱</span></li>
+      <li><b>00:10</b><span>推门进入奶油花园小屋：18 图毛毡照片墙、拆礼物与后花园</span></li>
+      <li><b>00:18</b><span>蜷睡被吵醒、趴在工作窗口顶部与连点五次炸毛哈气彩蛋</span></li>
+    </ul>
+    <div class="ctas">
+      <a class="btn btn-pri" href="./index.html">在线体验 v9 完整版 →</a>
+      <a class="btn btn-out" href="./actions.html">试玩 18 种动作实验室 →</a>
+    </div>
+  </div>
+</main>
+
+<footer>MiMepet咪咪之家 · 100% 纯前端离线零上传</footer>
+</body>
+</html>

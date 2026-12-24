@@ -5,11 +5,27 @@
 
 [![Live Demo](https://img.shields.io/badge/在线体验-咪咪之家完整版-275947?style=for-the-badge)](https://capybara-lulu.github.io/mime-house/)
 [![Action Lab](https://img.shields.io/badge/独立试玩-青蛙_18种动作体验-54755a?style=for-the-badge)](https://capybara-lulu.github.io/mime-house/actions.html)
+[![Promo Video](https://img.shields.io/badge/宣传视频-33s_实机演示（含BGM）-8b5e3c?style=for-the-badge)](https://capybara-lulu.github.io/mime-house/video.html)
 [![Offline First](https://img.shields.io/badge/运行模式-纯前端离线_零上传-665b52?style=for-the-badge)](#隐私与离线架构)
 [![License](https://img.shields.io/badge/License-MIT-e8f1ed?style=for-the-badge&labelColor=275947)](./LICENSE)
 
 - **完整版在线试玩（奶油花园小屋 + 肖像画室 + 桌面陪伴）**：https://capybara-lulu.github.io/mime-house/
 - **青蛙 18 种动作互动体验页（敲键盘 / 扒窗沿 / 追视鼠标 / 舔爪 / 哈气）**：https://capybara-lulu.github.io/mime-house/actions.html
+- **33 秒实机宣传片（含 BGM，在线播放）**：https://capybara-lulu.github.io/mime-house/video.html
+
+---
+
+## 33 秒实机宣传片（点击观看含 BGM 完整视频）
+
+<p align="center">
+  <a href="https://capybara-lulu.github.io/mime-house/video.html" title="点击观看 MiMepet 咪咪之家 33 秒宣传片">
+    <img src="./screenshots/promo-poster.jpg" alt="MiMepet 咪咪之家 33 秒实机宣传片封面" width="320" />
+  </a>
+</p>
+<p align="center">
+  <a href="https://capybara-lulu.github.io/mime-house/video.html">▶ 在线播放宣传片（含 BGM · 33s）</a> ·
+  <a href="./video/mime-promo.mp4">直接查看 MP4 原视频</a>
+</p>
 
 ---
 

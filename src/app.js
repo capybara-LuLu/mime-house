@@ -11,11 +11,12 @@ many('[data-icon]').forEach(el => { el.innerHTML = svg(el.dataset.icon); });
 
 const bridge = window.webkit?.messageHandlers?.mi;
 const nativeMode = Boolean(bridge);
-const storageNamespace = 'mime_v6_' + (art.private ? 'p' : 'd');
+const storageNamespace = 'mime_v9_' + (art.private ? 'p' : 'd');
 
 const moods = ['黏人', '好奇', '高冷', '调皮'];
 const toys = ['逗猫棒', '毛线球', '小老鼠'];
 const themes = {
+ butter: ['奶油花园', '奶油黄 · 鼠尾草绿'],
  blossom: ['玫瑰晨光', '欧式花园 · 粉白'],
  classic: ['初夏小屋', '第一版 · 奶黄薄荷绿'],
  holly:   ['暖冬圣诞', '圣诞红 · 胡桃棕'],
@@ -36,6 +37,7 @@ const questions = [
 
 const SAMPLES = {
  origin: { key: 'origin', name: '青蛙',   sub: '2026.02.10 · 小狸花', sheet: art.sheet, ref: art.real },
+ classic: { key: 'classic', name: '青蛙', sub: '2026.02.10 · 小狸花', sheet: art.watercolor, ref: art.real },
  trial:  { key: 'trial',  name: '青蛙',   sub: '手绘狸花猫样例',      sheet: art.trial, ref: art.real },
  black:  { key: 'black',  name: '小黑猫', sub: '手绘小黑猫样例',      sheet: art.black, ref: art.other }
 };
@@ -59,11 +61,14 @@ const FRAMES = {
 
 const cfg0 = {
  name: '青蛙', mood: 1, toy: 0, snack: '小鱼干', meals: 2, times: ['08:00', '19:00', '21:00'],
- quiet: false, sound: false, hideHome: false, op: 100, scale: 100,
+ quiet: false, sound: false, hiss: true, hideHome: false, op: 100, scale: 100,
  filterStyle: 'original', filterAmount: 85, sampleKey: 'origin'
 };
 let cfg = structuredClone(cfg0);
-try { Object.assign(cfg, JSON.parse(localStorage.getItem(storageNamespace) || '{}')); } catch {}
+try {
+ const saved = localStorage.getItem(storageNamespace) ?? localStorage.getItem(storageNamespace.replace('v9_', 'v8_'));
+ if (saved) Object.assign(cfg, JSON.parse(saved));
+} catch {}
 const saveCfg = () => { try { localStorage.setItem(storageNamespace, JSON.stringify(cfg)); } catch {} };
 
 // Active world pet (synced across Cover, Studio, Desktop, Mi&Me House)
@@ -91,11 +96,13 @@ let garden = false, houseMsg = '', housePose = 'sit', unwrapping = false, tipId 
 // Players
 const coverPlayer = MiRig.create($('greeter').querySelector('canvas'));
 const studioPlayer = MiRig.create($('playCat').querySelector('canvas'));
+let deskLife = null;
 let stagePlayer = null, stageCanvas = null, stageHostType = '';
 
 document.body.style.setProperty('--sky', 'url(' + art.sky + ')');
 $('cottage').src = art.cottage;
 $('paw').src = art.paw;
+
 if (!art.private) {
  $('privacyNote').textContent = '大众免费展示版仅内置青蛙单猫示例照，不含人物合照与私人故事。你导入的照片、新增的照片墙故事和清单都仅保存在你的本机浏览器中，不会上传到任何服务器。';
 } else {
@@ -140,9 +147,11 @@ const localDate = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getD
 const safeId = s => String(s).replace(/[^a-zA-Z0-9_]/g, '');
 const freshHome = () => ({
  schema: 1,
- theme: 'blossom',
+ theme: 'butter',
  entries: art.memories.map(({ src, thumb: _t, ...x }) => x),
- pins: art.private ? ['9118', '5453', '9123', '6017', '9119'] : ['7549', '5453', '7201', '5807', '6711'],
+ pins: art.private
+  ? ['9118','5453','9123','6017','9119','4156','4253','5606','5807','7201','6577','6581','7549','5499','6016','5796','5608','6711']
+  : ['7549', '5453', '7201', '5807', '6711'],
  gifts: []
 });
 const homeKey = art.private ? 'personal' : 'demo';
@@ -177,40 +186,77 @@ function saveCustomPetToDB(pet) {
  } catch {}
 }
 
+// Copy an existing browser album once. Never create, upgrade or write a v7 store.
+async function priorAlbum() {
+ const name = 'MiMe-v8-' + homeKey;
+ if (!indexedDB.databases || !(await indexedDB.databases()).some(d => d.name === name)) return;
+ return new Promise((resolve, reject) => {
+  const req = indexedDB.open(name);
+  req.onupgradeneeded = () => req.transaction.abort();
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+   const old = req.result;
+   try {
+    const tx = old.transaction('homes', 'readonly'), store = tx.objectStore('homes');
+    const state = store.get(homeKey), pet = store.get('pet_' + homeKey);
+    tx.oncomplete = () => resolve({ state: state.result, pet: pet.result });
+    tx.onabort = () => reject(tx.error);
+   } catch (err) { reject(err); }
+   finally { old.close(); }
+  };
+ });
+}
 function loadDB() {
  if (nativeMode) { restoreHome(window.miStorage); return; }
  try {
-  const r = indexedDB.open('MiMe-v6-' + homeKey, 1);
+  const r = indexedDB.open('MiMe-v9-' + homeKey, 1);
   r.onupgradeneeded = () => r.result.createObjectStore('homes');
-  r.onerror = () => { dbReady = true; };
+  r.onerror = () => { dbReady = true; window.savedHome(false); };
   r.onsuccess = () => {
    db = r.result;
    const tx = db.transaction('homes');
    const store = tx.objectStore('homes');
    const gHome = store.get(homeKey);
    const gPet = store.get('pet_' + homeKey);
-   gHome.onsuccess = () => {
+   tx.oncomplete = async () => {
+    let state = gHome.result, p = gPet.result;
+    const firstRun = !state;
+    if (firstRun && !homeDirty) {
+     try {
+      const old = await priorAlbum();
+      if (old?.state) {
+       state = { ...old.state };
+       // Expand an untouched starter layout only. Never re-pin photos the owner removed.
+       const starter = freshHome().pins;
+       if (art.private && state.pins.join() === starter.slice(0,5).join()) {
+        state.pins = starter.filter(id => state.entries.some(m => m.id === id && picture(m)));
+       }
+      }
+      if (!p) p = old?.pet;
+     } catch { /* Older stores may be unavailable in private browsing. */ }
+    }
     dbReady = true;
-    if (homeDirty) saveHome();
-    else if (gHome.result) restoreHome(gHome.result);
-   };
-   gPet.onsuccess = async () => {
-    const p = gPet.result;
+    if (state && !homeDirty) restoreHome(state);
+    if (homeDirty || firstRun) saveHome();
     if (p && p.version === 2 && p.sheet && cfg.sampleKey === 'custom') {
      try {
-      await applyWorldPet({ version: 2, name: p.name, sheet: p.sheet, kind: 'custom', refs: [] }, false);
+      const saved = { version: 2, name: p.name, sheet: p.sheet, kind: 'custom', refs: [] };
+      await applyWorldPet(saved, false);
+      if (firstRun) saveCustomPetToDB(saved);
      } catch {}
     }
    };
   };
- } catch { dbReady = true; }
+ } catch { dbReady = true; window.savedHome(false); }
 }
 
 // === Stage Scaling & Unified MiRig Sync ===
 function fitStage() {
  const full = nativeMode || currentView === 'desktop' || currentView === 'house';
  document.body.classList.toggle('full-bleed', full && !nativeMode);
- const s = Math.min(innerWidth / 1280, innerHeight / 720);
+ const tall = currentView === 'house' && homeState.theme === 'butter' && !garden;
+ $('stage').classList.toggle('gardenCanvas', tall);
+ const s = Math.min(innerWidth / 1280, innerHeight / (tall ? 800 : 720));
  document.documentElement.style.setProperty('--s', String(s));
 }
 addEventListener('resize', fitStage);
@@ -220,6 +266,19 @@ function ensureStagePlayer() {
   stageCanvas = document.createElement('canvas');
   stageCanvas.setAttribute('aria-label', '桌宠动画');
   stagePlayer = MiRig.create(stageCanvas);
+  deskLife=MiRig.companion(stagePlayer,{
+   quiet:()=>cfg.quiet, sound:()=>cfg.hiss!==false && !cfg.quiet,
+   interacting:()=>!!(deskPanel||drag||exitMode||$('overlay').children.length),
+   walk:()=>deskLife.act(petBox().x < petBox().w?'walkRight':'walk')
+  });
+  stagePlayer.onTravel(d=>{
+   const b=stageCanvas.parentElement;
+   if(!b || b.id!=='buddy')return;
+   if(!d&&!b.style.transform)return;
+   const box=petBox();
+   const dx=d<0?Math.max(8-box.x,d*.94*box.w):Math.min(1272-box.w-box.x,d*.94*box.w);
+   b.style.transform=d?'translate3d('+dx+'px,0,0)':'';
+  });
  }
  return stagePlayer;
 }
@@ -281,6 +340,7 @@ function switchView(next, opts = {}) {
  coverPlayer.pause(!isCover);
  studioPlayer.pause(!isStudio || pState.viewMode !== 'motion');
  if (stagePlayer) stagePlayer.pause(!isStage);
+ if(next!=='desktop')deskLife?.start(false);
 
  if (isCover) {
   coverPlayer.setFilter({ style: cfg.filterStyle, amount: cfg.filterAmount });
@@ -302,7 +362,6 @@ function switchView(next, opts = {}) {
   deskPanel = '';
   showMoves = false;
   if (next === 'house') { houseMsg = ''; if (opts.resetGarden !== false) garden = false; }
-  fitStage();
   drawStage();
  }
  if (!nativeMode) {
@@ -456,6 +515,7 @@ function buildStickerCanvas(srcCanvas) {
 
 function renderPortrait() {
  if (!subjectCanvas) return;
+ updateComparison();
  const spec = FRAMES[pState.frame];
  const canvas = $('portraitCanvas');
  canvas.width = spec.w; canvas.height = spec.h;
@@ -531,7 +591,7 @@ function renderPortrait() {
   }
   ctx.fillStyle = '#a89a8c';
   ctx.font = '500 22px "Times New Roman",serif';
-  ctx.fillText('Mi&Me · PawTrait Atelier', spec.w / 2, 1440);
+  ctx.fillText('MiMepet · PawTrait Atelier', spec.w / 2, 1440);
  } else if (pState.frame === 'museum') {
   const g = ctx.createLinearGradient(0, 0, spec.w, spec.h);
   g.addColorStop(0, '#c79a56'); g.addColorStop(0.5, '#e8c785'); g.addColorStop(1, '#9d6e30');
@@ -597,9 +657,9 @@ function renderPortrait() {
 
 async function refreshSubjectFromRig(sheet) {
  const ok = await studioPlayer.set(sheet);
- if (!ok) throw Error('四格图解析失败');
+ if (!ok) return false;
  studioPlayer.setFilter(studioFilter);
- const rawStill = studioPlayer.still();
+ const rawStill = studioPlayer.still(true);
  const c = rawStill, ctx = c.getContext('2d', { willReadFrequently: true });
  const { width: w, height: h } = c, d = ctx.getImageData(0, 0, w, h).data;
  let x0 = w, y0 = h, x1 = 0, y1 = 0;
@@ -613,11 +673,14 @@ async function refreshSubjectFromRig(sheet) {
  out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
  subjectCanvas = out;
  renderPortrait();
+ updateComparison();
+ return true;
 }
 
 function updateStudioModeUI() {
  const isMotion = pState.viewMode === 'motion';
  const canMotion = pState.sourceType === 'rig';
+ many('[data-special]').forEach(b=>b.hidden=!canMotion || !MiRig.isQingwa(studioPet.sheet));
  $('modeMotion').disabled = !canMotion;
  $('modeFramed').setAttribute('aria-selected', String(!isMotion));
  $('modeMotion').setAttribute('aria-selected', String(isMotion));
@@ -626,6 +689,7 @@ function updateStudioModeUI() {
  $('frameStrip').hidden = isMotion;
  $('canvasBadge').hidden = isMotion;
  $('btnStickerEdge').hidden = isMotion || pState.frame !== 'sticker';
+ $('applyToWorld').disabled = $('mobApply').disabled = !canMotion;
  $('saveMimepet').disabled = !canMotion;
  $('saveHtml').disabled = !canMotion;
  $('saveParts').disabled = !canMotion;
@@ -698,37 +762,61 @@ many('#samplePills [data-sample]').forEach(b => {
  b.onclick = async () => {
   const s = SAMPLES[b.dataset.sample];
   if (!s) return;
+  clearTimeout(actTimer);$('playCat').style.transform='';
+  many('#actions [data-act]').forEach(b=>b.classList.remove('active'));
   pState.sourceType = 'rig';
   studioPet = { version: 2, name: s.name, sheet: s.sheet, kind: s.key, refs: [s.ref] };
   pState.sub = s.sub;
   pState.refs = [s.ref];
   syncStudioUI();
-  await refreshSubjectFromRig(s.sheet);
+  if (!await refreshSubjectFromRig(s.sheet)) return;
   updateStudioModeUI();
   if (pState.viewMode === 'motion') studioPlayer.perform('tilt');
-  flash('已切换至：' + s.name);
+  flash('已切换至' + b.textContent);
  };
 });
 
 function petActionStudio(key) {
  $('ref').hidden = true;
- const next = key === 'nap' && studioPlayer.currentAction() === 'nap' ? 'sit' : key;
- studioPlayer.perform(next);
+ const active=studioPlayer.currentAction();
+ const next=key==='pet'&&active==='nap'&&studioPlayer.special()?'wake':(key===active&&['type','hang','nap'].includes(key))?'sit':key;
+ if(next==='wake'||next==='hiss') { MiRig.companion(studioPlayer,{sound:()=>cfg.hiss!==false&&!cfg.quiet}).act(next); }
+ else studioPlayer.perform(next);
  bell();
  clearTimeout(actTimer);
  many('#actions [data-act]').forEach(b => b.classList.toggle('active', b.dataset.act === next));
- if (next !== 'nap') actTimer = setTimeout(() => many('#actions [data-act]').forEach(b => b.classList.remove('active')), 2300);
+ if(!['nap','sit'].includes(next))actTimer=setTimeout(()=>{
+  if(['type','hang','top'].includes(next))studioPlayer.perform('sit');
+  many('#actions [data-act]').forEach(b=>b.classList.remove('active'));
+ },Number.isFinite(MiRig.actions[next])?MiRig.actions[next]*1000:4200);
 }
+studioPlayer.onTravel(d=>{
+ const b=$('playCat');
+ if(d||b.style.transform)b.style.transform=d?'translate3d('+d*16+'%,0,0)':'';
+});
 $('playCat').onclick = () => petActionStudio('pet');
 many('#actions [data-act]').forEach(b => { b.onclick = () => petActionStudio(b.dataset.act); });
 
 $('compare').onclick = () => {
  if (!pState.refs.length) return;
  const show = $('ref').hidden;
- if (show) $('mainRef').src = pState.refs[0];
+ if (show && !subjectCanvas) return;
  $('ref').hidden = !show;
+ if (show) updateComparison();
 };
+function updateComparison() {
+ if ($('ref').hidden || !subjectCanvas || !pState.refs.length) return;
+ const canvas = $('matchCat'), c = canvas.getContext('2d');
+ const w=canvas.width, h=canvas.height;
+ const s = Math.min((w-44)/subjectCanvas.width,(h-60)/subjectCanvas.height);
+ const dw = s*subjectCanvas.width, dh = s*subjectCanvas.height;
+ $('mainRef').src = pState.refs[0];
+ $('matchName').textContent = pState.sourceType==='single' ? '导入肖像' : ({origin:'青蛙 · 柔光写实', classic:'青蛙 · 水彩原画',trial:'手绘狸花',black:'小黑猫'})[studioPet.kind] || '桌宠形象';
+ c.clearRect(0,0,w,h);
+ c.save(); c.filter = MiRig.cssFilter(studioFilter); c.drawImage(subjectCanvas,(w-dw)/2,(h-dh)/2,dw,dh); c.restore();
+}
 $('ref').onclick = () => { $('ref').hidden = true; };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ref').hidden){$('ref').hidden=true;$('compare').focus();} });
 $('clearError').onclick = () => showError('');
 
 // Local Real Photo Reference Picker (never uploaded)
@@ -741,7 +829,7 @@ $('uploads').onchange = async e => {
   const raw = await readFileAsDataURL(f);
   pState.refs = [raw];
   $('compare').disabled = false;
-  $('mainRef').src = raw;
+  $('mainRef').src = raw; updateComparison();
   flash('已载入本地实拍对照照（绝不上传），点画布右上角「对照实拍」即可查看。');
  } catch { showError('无法读取这张照片，请选择 JPG、PNG 或 WebP。'); }
 };
@@ -750,6 +838,7 @@ $('uploads').onchange = async e => {
 $('importPicture').onclick = () => $('profileInput').click();
 async function importPetFile(f) {
  if (!f) return;
+ $('ref').hidden=true;
  showError('');
  $('busyOverlay').hidden = false;
  try {
@@ -771,7 +860,7 @@ async function importPetFile(f) {
     const single = await loadAndMatSingle(raw);
     pState.sourceType = 'single';
     subjectCanvas = single.canvas;
-    studioPet.name = nameOf(baseName || studioPet.name);
+    studioPet = {name:nameOf(baseName || studioPet.name),kind:'single',refs:pState.refs};
     pState.viewMode = 'framed';
     if (currentView !== 'studio') switchView('studio');
     else { syncStudioUI(); updateStudioModeUI(); renderPortrait(); }
@@ -865,12 +954,15 @@ const zoomName = () => nameOf(worldPet.name).slice(0, 8);
 
 function mountStagePet(hostSelector, initialAction) {
  const host = stageApp.querySelector(hostSelector);
- if (!host) { stagePlayer?.pause(true); stageHostType = ''; return; }
+ if (!host) { deskLife?.start(false); stagePlayer?.pause(true); stageHostType = ''; return; }
  const player = ensureStagePlayer();
  player.setFilter({ style: cfg.filterStyle || 'original', amount: cfg.filterAmount ?? 85 });
  host.appendChild(stageCanvas);
  player.pause(document.hidden || (currentView !== 'desktop' && currentView !== 'house'));
- player.set(worldPet.sheet, stageHostType === currentView).then(() => {
+ const target=currentView;
+ player.set(worldPet.sheet, stageHostType === currentView).then(ready => {
+  if(!ready || currentView!==target)return;
+  deskLife.start(currentView==='desktop' && !exitMode && player.special());
   if (stageHostType !== currentView) {
    stageHostType = currentView;
    player.perform(initialAction || 'sit');
@@ -911,8 +1003,8 @@ function renderDeskFlyout() {
  if (!deskPanel) return '';
  const { x, y, w, h } = petBox();
  const isMenu = deskPanel === 'menu';
- const pw = isMenu ? 258 : 348;
- const ph = isMenu ? (showMoves ? 344 : 432) : 340;
+ const pw = isMenu ? (showMoves?362:258) : 348;
+ const ph = isMenu ? (showMoves ? (MiRig.isQingwa(worldPet.sheet)?426:344) : 360) : 340;
  const lx = x - pw - 14;
  const left = Math.max(12, Math.min(1268 - pw, lx < 12 ? x + w + (cfg.hideHome ? 14 : 96) : lx));
  const top = Math.max(66, Math.min(706 - ph, y + h - ph));
@@ -924,15 +1016,15 @@ function renderDeskFlyout() {
 
  if (isMenu) {
   const main = [
-   ['goHouse', '进入咪咪之家', 'House', 'homekey'],
+
    ['toggleMoves', '互动动作', 'PawPrint', ''],
    ['openChat', '和它聊天', 'MessageCircle', ''],
-   ['goStudio', '桌宠画室 / 换猫', 'Palette', ''],
+
    ['openProfile', '猫咪档案', 'BookHeart', 'separate'],
    ['toggleHome', cfg.hideHome ? '显示小屋' : '隐藏小屋', cfg.hideHome ? 'Eye' : 'EyeOff', ''],
    ['resetPos', '回到右下角', 'Move', ''],
    ['openSettings', '个性化设置', 'SlidersHorizontal', ''],
-   ['exitDesk', '退出桌宠', 'LogOut', 'separate']
+   ['exitDesk', '退出 MiMepet咪咪之家', 'LogOut', 'separate']
   ];
   const acts = [
    ['deskAct-pet', '摸摸头', 'HandHeart', ''],
@@ -940,13 +1032,19 @@ function renderDeskFlyout() {
    ['deskAct-tilt', '好奇歪头', 'Cat', ''],
    ['deskAct-stretch', '伸懒腰', 'Sun', ''],
    ['deskAct-jump', '跳一跳', 'Feather', ''],
-   ['deskAct-nap', '打盹睡觉', 'Moon', ''],
+   ...(MiRig.isQingwa(worldPet.sheet)?[
+    ['deskAct-lick','舔爪子','Heart',''],['deskAct-walk','走一走','PawPrint',''],
+    ['deskAct-knead','踩奶','HandHeart',''],['deskAct-roll','翻肚皮','Cat',''],
+    ['deskAct-ears','飞机耳','Cat',''],['deskAct-hiss','棘背龙哈气','Cat',''],
+    ['deskAct-type','同步敲键','Keyboard',''],['deskAct-gaze','追视鼠标','Eye',''],
+    ['deskAct-top','趴在窗上','Monitor',''],['deskAct-hang','扒住窗沿','Monitor','']]:[]),
+   ['deskAct-nap', '蜷睡', 'Moon', ''],
    ['deskAct-sit', '坐好', 'PawPrint', '']
   ];
   const rows = (showMoves ? acts : main).map(([k, t, i, c]) =>
    B(k, t + (k === 'toggleMoves' ? svg('ChevronRight', 17) : ''), c, i)
   ).join('');
-  return '<aside class="menu float-panel" style="left:' + left + 'px;top:' + top + 'px">' + head + '<div class="menugroup">' + rows + '</div></aside>';
+  return '<aside class="menu float-panel' + (showMoves ? ' allMoves' : '') + '" style="left:' + left + 'px;top:' + top + 'px">' + head + '<div class="menugroup">' + rows + '</div></aside>';
  }
  const msgs = chat.length ? chat : [[false, '我把' + toys[cfg.toy] + '带来啦，要陪我玩一会儿吗？']];
  return '<aside class="chat float-panel" style="left:' + left + 'px;top:' + top + 'px">' + head +
@@ -958,18 +1056,79 @@ function renderDeskFlyout() {
 }
 
 // === Mi&Me House Rendering ===
+const pinLimit = () => homeState.theme === 'butter' ? 18 : homeState.theme === 'classic' ? 3 : 5;
+
+// Coordinates in the original 1586 × 992 drawing. Leave the ribbon, lamp and lace visible.
+const largeWall = [
+ [581,183,144,120,-1],
+ [397,89,81,90,-6], [493,90,97,76,5], [608,78,78,92,-4],
+ [703,93,105,74,3], [829,86,88,88,-5], [938,82,84,96,5],
+ [371,202,97,74,3], [484,190,79,95,5], [742,194,101,90,-3],
+ [857,193,72,95,2], [942,204,80,76,-5],
+ [382,305,85,86,-4], [480,308,75,91,3], [567,321,99,77,4],
+ [681,315,77,85,-2], [773,310,99,84,-5], [888,302,82,86,3]
+];
+function feltLayout(n) {
+ if (n >= 15) return largeWall.slice(0,n);
+ // Make a small set of photos larger instead of filling the wall with empty slots.
+ const rows = n < 4 ? 1 : n < 11 ? 2 : 3;
+ const rects = [], cols = Math.ceil(n/rows);
+ const gap = 320 / rows, wide = Math.min(205, 594 / cols);
+ const rotations = [-4,3,-2,5,-3,2];
+ for (let r=0; r<rows; r++) {
+  const count = Math.floor(n/rows) + Number(r < n % rows);
+  for (let j=0; j<count; j++) {
+   const w = Math.min(184, wide*.88), h = Math.min(205, gap*.84, w*1.19);
+   const cx = 696 + (j-(count-1)/2)*wide;
+   rects.push([cx-w/2, 238+(r-(rows-1)/2)*gap-h/2+(j%2?3:-3), w,h,rotations[(r*cols+j)%6]]);
+  }
+ }
+ if (n >= 3) rects.unshift(...rects.splice(Math.floor((cols-1)/2),1));
+ return rects;
+}
+
+function feltBoard(photos) {
+ const layout = feltLayout(photos.length);
+ const cards = photos.map((story,i) => {
+  const [x,y,w,h,r] = layout[i], title = esc(story.title);
+  const style = 'left:' + x/15.86 + '%;top:' + y/9.92 + '%;width:' + w/15.86 + '%;height:' + h/9.92 + '%;--tilt:' + r + 'deg';
+  return B('story-' + safeId(story.id), '<img draggable="false" src="' + esc(thumb(story)) + '" alt="">',
+   'snapshot', '', 'style="' + style + '" title="' + title + '" aria-label="' + title + '"');
+ }).join('');
+ return '<div class="feltBoard" role="group" aria-label="毛毡照片墙">' +
+  B(photos.length ? 'openWall' : 'newStory', photos.length ? '' : svg('ImagePlus',30) + '挂上第一张照片',
+   'feltArea', '', 'aria-label="' + (photos.length ? '查看全部回忆' : '挂上第一张照片') + '"') + cards + '</div>';
+}
 function renderWallFrames() {
- const photos = homeState.pins.slice(0, 5).map(getStory).filter(picture);
- const count = homeState.theme === 'classic' ? 3 : 5;
+ const count = pinLimit();
+ const photos = homeState.pins.slice(0, count).map(getStory).filter(picture);
+ if (homeState.theme === 'butter') return feltBoard(photos);
  return '<div class="photoset">' + Array.from({ length: count }, (_, i) => {
   const x = photos[i], alt = x ? esc(x.title) : '挂一张照片';
   return B(x ? 'story-' + safeId(x.id) : 'newStory', x ? '<img draggable="false" alt="' + alt + '" src="' + esc(thumb(x)) + '">' : svg('ImagePlus', 22), 'frame f' + i + (x ? '' : ' blank'), '', 'title="' + alt + '" aria-label="' + alt + '"');
  }).join('') + '</div>';
 }
 
+// Render each sprite at 2x so fine ribbon and flower details stay smooth on HiDPI displays.
+const gardenPresents = new Image();
+gardenPresents.src = art.parcels;
+function drawParcels() {
+ const regions = [[0,620], [620,690], [1310,862]];
+ if (!gardenPresents.naturalWidth) return;
+ stageApp.querySelectorAll('canvas.parcel').forEach((canvas,i) => {
+  const [left, width] = regions[i];
+  canvas.width = canvas.parentElement.offsetWidth * 2;
+  canvas.height = canvas.parentElement.offsetHeight * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(gardenPresents,left,0,width,724,0,0,canvas.width,canvas.height);
+ });
+}
+gardenPresents.onload = drawParcels;
+
 function renderHouse() {
  const t = homeState.theme;
- const bg = garden ? (t === 'classic' || t === 'blossom' ? 'spring' : 'garden') : t;
+ const bg = garden ? (['butter','classic','blossom'].includes(t) ? 'spring' : 'garden') : t;
  const sleeping = housePose === 'nap';
  const toolbar = [
   ['housePet', '摸摸头', 'HandHeart'],
@@ -984,12 +1143,15 @@ function renderHouse() {
  const corner = '<div class="topRight">' +
   B('openGiftList', '下班清单' + (pending ? ' · ' + pending : ''), 'pill', 'ListChecks') +
   B('openThemes', '小屋主题', 'pill', 'Palette') +
-  (!nativeMode ? B('goStudio', '换猫', 'pill', 'Sparkles') : '') +
+  (!nativeMode ? (t === 'butter' ? ib('goStudio','Sparkles','换猫') : B('goStudio', '换猫', 'pill', 'Sparkles')) : '') +
   (!nativeMode ? ib('openSettings', 'Settings', '设置') : '') +
   '</div>';
- const giftRow = '<div class="giftRow">' + gifts.map((_, i) => B('gift-' + i, '<img draggable="false" alt="" src="' + art['gift' + i] + '">', 'present g' + i, '', 'title="拆开礼物" aria-label="打开第 ' + (i + 1) + ' 份礼物"')).join('') + '</div>';
+ const giftRow = '<div class="giftRow">' + gifts.map((_, i) => {
+  const parcel = t === 'butter' ? '<canvas class="parcel" aria-hidden="true"></canvas>' : '<img draggable="false" alt="" src="' + art['gift' + i] + '">';
+  return B('gift-' + i, parcel, 'present g' + i, '', 'title="拆开礼物" aria-label="打开第 ' + (i + 1) + ' 份礼物"');
+ }).join('') + '</div>';
  const gate = B('toggleGarden', '<span>' + svg(garden ? 'House' : 'Flower2', 17) + (garden ? '回客厅' : '后花园') + '</span>', 'gate ' + (garden ? 'outside' : ''), '', 'aria-label="' + (garden ? '回客厅' : '去后花园') + '"');
- const tree = t === 'classic' ? '' : B('openGift', '', 'tree', '', 'aria-label="让猫咪拆一份礼物" title="让猫咪拆一份礼物"');
+ const tree = t === 'classic' || t === 'butter' ? '' : B('openGift', '', 'tree', '', 'aria-label="让猫咪拆一份礼物" title="让猫咪拆一份礼物"');
  const backBtn = B('backToDesktop', '回到桌面', 'pill goback', 'ChevronLeft');
 
  return '<div class="room ' + t + (garden ? ' outsideRoom' : '') + '" style="background-image:url(' + art[bg] + ')">' +
@@ -1000,12 +1162,14 @@ function renderHouse() {
 }
 
 function drawStage() {
+ fitStage();
  if (currentView === 'desktop') {
   stageApp.innerHTML = renderDesktop();
   mountStagePet('#buddy', 'sit');
   const log = $('history'); if (log) log.scrollTop = log.scrollHeight;
  } else if (currentView === 'house') {
   stageApp.innerHTML = renderHouse();
+  if (!garden && homeState.theme === 'butter') drawParcels();
   mountStagePet('#housePetSlot', housePose);
  }
 }
@@ -1027,9 +1191,9 @@ function openWall(id) {
  const x = getStory(id) || list[0];
  selectedStoryId = x?.id || '';
  const idx = sorted.indexOf(x), src = picture(x);
- const maxPins = homeState.theme === 'classic' ? 3 : 5;
+ const maxPins = pinLimit();
  const hanging = x && homeState.pins.slice(0, maxPins).includes(x.id);
- const head = '<div class="between"><div class="row tight"><h3>我们的照片墙</h3><small>' + list.length + ' 段回忆</small></div><div class="row tight">' + B('newStory', '写下新故事', 'minor', 'Plus') + ib('dismiss', 'X', '关闭') + '</div></div>';
+ const head = '<div class="between"><div class="row tight"><h3>我们的照片墙</h3><small>' + list.length + ' 段回忆 · 墙上 ' + Math.min(maxPins, homeState.pins.length) + ' / ' + maxPins + '</small></div><div class="row tight">' + B('newStory', '写下新故事', 'minor', 'Plus') + ib('dismiss', 'X', '关闭') + '</div></div>';
  const nav = '<div class="chronicle"><div class="between"><b>成长时间线</b>' + B('flipOrder', reverseOrder ? '从新到旧' : '从早到晚', 'plain', 'ArrowDownUp') + '</div><div class="moments">' +
   list.map(o => B('story-' + safeId(o.id), (picture(o) ? '<img alt="" src="' + esc(thumb(o)) + '">' : svg('NotebookPen', 26)) + '<span><small>' + esc(o.date?.replaceAll('-', '.') || '日期待补') + '　' + esc(o.kind) + '</small><b>' + esc(o.title) + '</b></span>', o.id === selectedStoryId ? 'current' : '')).join('') + '</div></div>';
  const card = x ? '<article class="memory"><div class="memoryPhoto">' + (src ? '<img alt="' + esc(x.title) + '" src="' + esc(src) + '">' : svg('BookHeart', 62)) + '</div>' +
@@ -1045,7 +1209,7 @@ function openWall(id) {
 function openStoryEditor(x) {
  draftStory = x ? { ...x } : { title: '', date: localDate(), kind: '难忘瞬间', body: '', id: 'm' + Date.now() };
  const kindOpts = kinds.map(k => '<option ' + (k === draftStory.kind ? 'selected' : '') + '>' + k + '</option>').join('');
- const maxPins = homeState.theme === 'classic' ? 3 : 5;
+ const maxPins = pinLimit();
  const form = '<div class="editMemory"><div><button type="button" data-a="pickStoryPic" id="storyPhoto"></button><div class="between" style="margin-top:8px">' + B('pickStoryPic', '选择照片', 'plain', 'ImagePlus') + B('dropStoryPic', '取下', 'plain', 'X') + '</div></div>' +
   '<div class="fields"><div class="row"><label>日期<input type="date" id="sDate" max="9999-12-31" value="' + esc(draftStory.date) + '"></label><label>故事分类<select id="sKind">' + kindOpts + '</select></label></div>' +
   '<label>标题<input id="sTitle" maxlength="50" placeholder="给这一天起个名字" value="' + esc(draftStory.title) + '"></label>' +
@@ -1079,7 +1243,7 @@ async function handleStoryPic(file) {
 $('storyPicInput').onchange = e => { handleStoryPic(e.target.files[0]); e.target.value = ''; };
 
 function setPin(id, yes) {
- const pins = homeState.pins, maxPins = homeState.theme === 'classic' ? 3 : 5;
+ const pins = homeState.pins, maxPins = pinLimit();
  if (yes && (pins.indexOf(id) < 0 || pins.indexOf(id) >= maxPins)) {
   if (pins.includes(id)) pins.splice(pins.indexOf(id), 1);
   pins.unshift(id);
@@ -1123,7 +1287,8 @@ function openGiftBox(i) {
  chosen.classList.add('picked');
  const petBoxEl = room.querySelector('.housepet');
  room.querySelector('.bubble')?.remove();
- const dx = (chosen.offsetLeft + chosen.parentElement.offsetLeft + chosen.offsetWidth / 2) - petBoxEl.offsetLeft - 72;
+ const distance = chosen.offsetLeft + chosen.parentElement.offsetLeft + chosen.offsetWidth / 2 - petBoxEl.offsetLeft;
+ const dx = distance - Math.sign(distance) * (homeState.theme === 'butter' ? 105 : 72);
  petBoxEl.style.setProperty('--dx', dx + 'px');
  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
  stagePlayer?.perform('jump');
@@ -1172,7 +1337,7 @@ function openGiftListModal() {
   ib('doneGift-' + safeId(g.id), g.done ? 'CircleCheck' : 'Circle', g.done ? '撤销完成' : '标记已送达') +
   B('editGift-' + safeId(g.id), '<img src="' + art['gift' + (g.index + 3)] + '" alt=""><span>' + esc(giftText(g)) + '<small>' + esc(g.date + '　' + g.time) + (g.done ? '　已送达' : '') + '</small></span>') +
   ib('dropGift-' + safeId(g.id), 'X', '移出清单') + '</div>').join('');
- popup(modalHead('下班清单') + '<div class="errands">' + (rows || '<p>还没有待带回家的礼物。点一下树下的礼物盒，让她来挑一份吧。</p>') + '</div>' +
+ popup(modalHead('下班清单') + '<div class="errands">' + (rows || '<p>清单还是空的。你可以点客厅里的礼物盒，也可以让她挑一份。</p>') + '</div>' +
   '<div class="buttons">' + B('dismiss', '回到小屋', 'minor') + B('openGift', '让她挑一份', 'primary', 'Gift') + '</div>', 'errandList');
 }
 
@@ -1200,8 +1365,9 @@ function openSettingsModal() {
  const row = (ic, title, sub, ctl) => '<div class="setrow"><div><b>' + svg(ic, 19) + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + ctl + '</div>';
  const rng = (k, min, max) => '<div class="row tight"><input type="range" id="setRng-' + k + '" min="' + min + '" max="' + max + '" value="' + cfg[k] + '" style="width:160px;accent-color:var(--green)"><output style="width:46px;text-align:right;font-weight:700">' + cfg[k] + '%</output></div>';
  popup(modalHead('个性化设置') +
-  row('EyeOff', '隐藏桌面小屋', '隐藏后依然可以通过右键菜单随时进入咪咪之家。', toggle('hideHome')) +
+  row('EyeOff', '隐藏桌面小屋', '隐藏后可以从页面上方的「咪咪之家」进屋。', toggle('hideHome')) +
   row('Moon', '勿扰模式', '关闭声音和互动提示，保持安静陪伴。', toggle('quiet')) +
+  row('Volume2','哈气音效','只在点醒熟睡的青蛙时播放。',toggle('hiss')) +
   row('Volume2', '互动音效', '轻触摸头或拆礼物时播放柔和提示音。', toggle('sound')) +
   row('ZoomIn', '桌面猫咪大小', '', rng('scale', 70, 135)) +
   row('Eye', '桌面不透明度', '', rng('op', 40, 100)) +
@@ -1235,7 +1401,7 @@ function handleStageAction(a) {
   const act = a.slice(8);
   deskPanel = ''; showMoves = false;
   drawStage();
-  stagePlayer?.perform(act);
+  deskLife?.act(act==='walk'&&petBox().x<petBox().w?'walkRight':act);
   bell();
   return;
  }
@@ -1289,7 +1455,7 @@ function handleStageAction(a) {
   case 'openProfile': deskPanel = ''; drawStage(); openProfileModal(); break;
   case 'openSettings': deskPanel = ''; drawStage(); openSettingsModal(); break;
   case 'resetSettings':
-   Object.assign(cfg, { hideHome: false, quiet: false, sound: false, scale: 100, op: 100 });
+   Object.assign(cfg, { hideHome: false, quiet: false, sound: false, hiss: true, scale: 100, op: 100 });
    saveCfg(); drawStage(); openSettingsModal(); flash('已恢复默认设置。');
    break;
   case 'saveProfile':
@@ -1359,10 +1525,10 @@ function handleStageAction(a) {
   case 'dropStoryPic': if (draftStory) { draftStory.pic = null; refreshStoryDraftPic(); } break;
   case 'saveStory': commitStory(); break;
   case 'pinStory': {
-   const maxPins = homeState.theme === 'classic' ? 3 : 5;
+   const maxPins = pinLimit();
    const add = !homeState.pins.slice(0, maxPins).includes(selectedStoryId);
    setPin(selectedStoryId, add); saveHome(); drawStage(); openWall(selectedStoryId);
-   flash(add ? '已挂到客厅相框中央。' : '已从客厅取下，回忆仍保留在时间线上。');
+   flash(add ? '已挂到客厅照片墙。' : '已从客厅取下，回忆仍保留在时间线上。');
    break;
   }
   case 'askDeleteStory': {
@@ -1433,6 +1599,10 @@ document.addEventListener('submit', e => {
 
 // Desktop Dragging + Mouse Tracking Gaze
 let drag = null;
+document.addEventListener('keydown',e=>{
+ if(currentView==='desktop'&&!e.ctrlKey&&!e.metaKey&&!e.altKey && !e.target.closest('input,textarea,[contenteditable]'))deskLife?.tap();
+});
+document.addEventListener('pointerleave',()=>stagePlayer?.point(0,0));
 document.addEventListener('pointerdown', e => {
  if (currentView !== 'desktop' || !e.target.closest('#buddy') || e.button !== 0 || e.ctrlKey) return;
  const b = $('buddy');
@@ -1444,7 +1614,10 @@ document.addEventListener('pointermove', e => {
   const slot = currentView === 'desktop' ? $('buddy') : $('housePetSlot');
   if (slot && stagePlayer) {
    const r = slot.getBoundingClientRect();
-   stagePlayer.point((e.clientX - r.left) * 2 / r.width - 1, (e.clientY - r.top) * 2 / r.height - 1);
+   const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+   const a=Math.min(1,Math.max(0,(Math.max(r.width,r.height)/2+220-Math.hypot(x,y))/65));
+   const f=a/Math.max(1,r.width/2,Math.abs(x),Math.abs(y));
+   stagePlayer.point(x*f,y*f);
   }
  }
  if (!drag) return;
@@ -1468,7 +1641,7 @@ document.addEventListener('pointerup', () => {
   handleStageAction('closePanel');
  } else {
   bell();
-  stagePlayer?.perform(stagePlayer?.currentAction() === 'nap' ? 'stretch' : 'pet');
+  deskLife?.act(stagePlayer?.currentAction()==='nap'&&!stagePlayer.special()?'stretch':'pet');
  }
 });
 document.addEventListener('pointercancel', () => { drag = null; });
@@ -1490,7 +1663,7 @@ _sky.src = art.sky;
 coverPlayer.setFilter({ style: cfg.filterStyle, amount: cfg.filterAmount });
 coverPlayer.set(worldPet.sheet).catch(() => {});
 studioPlayer.setFilter(studioFilter);
-refreshSubjectFromRig(studioPet.sheet).then(() => { studioPlayer.pause(true); }).catch(() => {});
+refreshSubjectFromRig(studioPet.sheet).then(() => { studioPlayer.pause(currentView !== 'studio' || pState.viewMode !== 'motion'); }).catch(() => {});
 const initialHash = location.hash.slice(1);
 if (nativeMode) switchView('house');
 else if (['cover', 'studio', 'desktop', 'house'].includes(initialHash)) switchView(initialHash);

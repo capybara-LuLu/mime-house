@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none';">
-<title>Mi&amp;Me · 咪咪之家</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; media-src data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none';">
+<title>MiMepet咪咪之家</title>
 <style>@@CSS@@</style>
 </head>
 <body class="home-cover">
@@ -13,7 +13,7 @@
  <div class="topbar-in">
   <button id="brand" class="brand" type="button">
    <span class="seal" data-icon="PawPrint"></span>
-   <span class="brand-text"><b>Mi&amp;Me 咪咪之家</b><small>桌面陪伴 · 宠物肖像画室</small></span>
+   <span class="brand-text"><b>MiMepet咪咪之家</b><small>桌面陪伴 · 宠物肖像画室</small></span>
   </button>
   <nav aria-label="主导航">
    <button class="soft" id="navDesktop" type="button"><i data-icon="Monitor"></i><span>桌面陪伴</span></button>
@@ -26,7 +26,7 @@
 
 <main id="shellMain">
  <!-- 1. Cover (Preserved v5 Beloved Composition + PawTrait Gallery Palette) -->
- <section id="cover" aria-label="Mi&amp;Me 咪咪之家封面">
+ <section id="cover" aria-label="MiMepet咪咪之家封面">
   <div class="intro">
    <h1>我要钻进电脑里，<br>在你上班时候<br>也守护你哦！<img id="paw" alt="猫爪"></h1>
    <p>从一张照片开始，<br>让你家的猫也住进桌面与温馨小屋。</p>
@@ -45,7 +45,7 @@
  </section>
 
  <!-- 2. Portrait & Pet Studio (Exact PawTrait Gallery Studio, ZERO AI Prompt Clutter!) -->
- <section id="studio" aria-label="宠物卡通肖像画室" hidden>
+ <section id="studio" aria-label="宠物肖像画室" hidden>
   <div class="studio-top">
    <button id="backCover" class="studio-back" type="button"><i data-icon="ArrowLeft"></i><span>回到封面</span></button>
    <span class="studio-kicker"><i data-icon="Palette"></i><span>爪印肖像画室 · 装裱肖像与桌面陪伴一体</span></span>
@@ -67,7 +67,7 @@
 
     <div class="canvas-stage" id="canvasStage">
      <div class="canvas-badge" id="canvasBadge">拍立得纪念卡 · 1200×1500</div>
-     <canvas id="portraitCanvas" width="1200" height="1500" aria-label="宠物卡通肖像画预览"></canvas>
+     <canvas id="portraitCanvas" width="1200" height="1500" aria-label="宠物肖像画预览"></canvas>
 
      <div class="motion-wrap" id="motionWrap" hidden>
       <button id="playCat" title="摸摸猫咪" aria-label="摸摸猫咪" type="button"><canvas></canvas></button>
@@ -77,14 +77,25 @@
        <button data-act="tilt" type="button"><i data-icon="Cat"></i>歪头</button>
        <button data-act="stretch" type="button"><i data-icon="Sun"></i>伸懒腰</button>
        <button data-act="jump" type="button"><i data-icon="Feather"></i>跳跳</button>
-       <button data-act="nap" type="button"><i data-icon="Moon"></i>打盹</button>
+       <button data-act="nap" type="button"><i data-icon="Moon"></i>睡觉</button>
+       <button data-special data-act="lick" type="button">舔爪子</button>
+       <button data-special data-act="knead" type="button">踩奶</button>
+       <button data-special data-act="roll" type="button">翻肚皮</button>
+       <button data-special data-act="walk" type="button">走一走</button>
+       <button data-special data-act="type" type="button">敲键盘</button>
+       <button data-special data-act="top" type="button">趴在窗上</button>
+       <button data-special data-act="hang" type="button">扒住窗沿</button>
+       <button data-special data-act="gaze" type="button">追视鼠标</button>
+       <button data-special data-act="ears" type="button">飞机耳</button>
+       <button data-special data-act="hiss" type="button">棘背龙哈气</button>
       </div>
      </div>
 
-     <div class="ref-overlay" id="ref" hidden>
-      <img id="mainRef" alt="宠物实拍对照">
-      <span class="ref-cap">实拍原图对照 · 点击返回画布</span>
-     </div>
+     <button class="ref-overlay" id="ref" type="button" aria-label="关闭实拍对照" hidden>
+      <span class="ref-card"><span class="ref-image"><img id="mainRef" alt="宠物实拍"></span><b>实拍照片</b></span>
+      <span class="ref-card"><span class="ref-image art-ref"><canvas id="matchCat" width="780" height="980"></canvas></span><b id="matchName">桌宠形象</b></span>
+      <span class="ref-cap">点击返回画布</span>
+     </button>
 
      <div class="busy-overlay" id="busyOverlay" hidden role="status">
       <span class="spin" data-icon="LoaderCircle"></span>
@@ -110,15 +121,16 @@
     </div>
 
     <div class="group">
-     <div class="group-head"><b>切换演示样例</b><small>也可直接导入你的作品</small></div>
+     <div class="group-head"><b>选择形象</b><small>可用实拍对照</small></div>
      <div class="sample-pills" id="samplePills">
-      <button data-sample="origin" aria-pressed="true" type="button">狸花·原画</button>
-      <button data-sample="trial" aria-pressed="false" type="button">狸花·手绘</button>
+      <button data-sample="origin" aria-pressed="true" type="button">青蛙 · 写实</button>
+      <button data-sample="classic" aria-pressed="false" type="button">青蛙 · 水彩</button>
+      <button data-sample="trial" aria-pressed="false" type="button">手绘狸花</button>
       <button data-sample="black" aria-pressed="false" type="button">小黑猫</button>
      </div>
      <div class="import-row">
       <button id="importPicture" class="import-btn" type="button"><i data-icon="Upload"></i>导入肖像 / .mimepet</button>
-      <button id="btnPickRef" class="import-btn" type="button"><i data-icon="ImagePlus"></i>选实拍对照照</button>
+      <button id="btnPickRef" class="import-btn" type="button"><i data-icon="ImagePlus"></i>选择实拍照</button>
      </div>
     </div>
 
@@ -183,7 +195,7 @@
  <button id="mobApply" class="pri" type="button"><i data-icon="House"></i><span>进桌面与小屋</span></button>
 </div>
 
-<!-- 1280x720 Scaled Interactive Stage (EXACT v5 Desktop Companion + Mi&Me House + Photo Wall + Gifts + Garden!) -->
+<!-- Scaled room and desktop -->
 <div id="stageWrap" hidden>
  <div id="stage">
   <main id="stageApp"></main>
@@ -198,9 +210,9 @@
 <dialog id="help">
  <div class="row"><h2>使用说明</h2><button class="icon close" aria-label="关闭" data-icon="X" type="button"></button></div>
  <h3>1. 宠物肖像画室</h3>
- <p>点击封面「进入宠物肖像画室」即可为小猫装裱拍立得纪念卡、美术馆金框、圆形社交头像、手机锁屏壁纸与透明贴纸，并实时调整水彩/蜡笔/油画手绘质感，或切换「动态预览」试玩 6 种连贯手绘动作。也可以直接导入你在独立产品「爪印肖像馆」导出的 <code>.mimepet</code> 档案或手绘作品。</p>
+ <p>青蛙默认使用柔光写实形象，可切换到水彩原画。点「对照实拍」能并排查看照片和当前形象。点击封面「进入宠物肖像画室」即可为小猫装裱拍立得纪念卡、美术馆金框、圆形社交头像、手机锁屏壁纸与透明贴纸，并实时调整水彩/蜡笔/油画手绘质感，或切换「动态预览」试玩 互动动作。写实青蛙会在桌面自己舔爪、散步、蜷睡，点醒她还能看到飞机耳。也可以直接导入你在独立产品「爪印肖像馆」导出的 <code>.mimepet</code> 档案或手绘作品。</p>
  <h3>2. 安静桌面与咪咪之家</h3>
- <p>点击「带它进桌面与小屋」后，小猫会立刻同步住进右下角安静桌面和咪咪之家小屋。小屋完整保留 4 套手绘主题、客厅照片墙与成长时间线、后花园，以及圣诞树拆礼物和下班清单（支持导出 <code>.ics</code> 日历提醒）。</p>
+ <p>点击「带它进桌面与小屋」后，小猫会立刻同步住进右下角安静桌面和咪咪之家小屋。小屋有 5 套主题。奶油花园的毛毡板可以挂 18 张照片，点照片可翻看成长故事。点地毯上的礼盒，或选「拆礼物」让猫咪挑一份，再记入下班清单或导出 <code>.ics</code> 日历提醒。</p>
  <details>
   <summary>数据隐私与本机保存说明</summary>
   <p id="privacyNote">所有照片、故事与设置均仅保存在你的本机浏览器，不上传任何服务器。</p>
@@ -212,7 +224,7 @@
  <p>所有渲染与打包均在本机浏览器直接完成，不会上传或打包你的原始实拍照片。</p>
  <button data-save="framed" type="button"><i data-icon="Frame"></i><span><b>当前装裱肖像（高清 PNG）</b><small>按当前选中的拍立得 / 美术馆金框 / 圆形头像 / 手机壁纸 / 模切贴纸导出成品</small></span><i data-icon="Download"></i></button>
  <button data-save="png" type="button"><i data-icon="Sticker"></i><span><b>透明底高清宠物图（PNG）</b><small>无背景透明全身立绘，适合做贴纸或二次排版</small></span><i data-icon="Download"></i></button>
- <button data-save="mimepet" id="saveMimepet" type="button"><i data-icon="MonitorDown"></i><span><b>Mi&amp;Me 桌宠档案（.mimepet）</b><small>可用于 Mac 桌面应用或与独立产品「爪印肖像馆」互通</small></span><i data-icon="Download"></i></button>
+ <button data-save="mimepet" id="saveMimepet" type="button"><i data-icon="MonitorDown"></i><span><b>MiMepet咪咪之家 桌宠档案（.mimepet）</b><small>可在网页版宠物肖像画室或「爪印肖像馆」中导入</small></span><i data-icon="Download"></i></button>
  <button data-save="html" id="saveHtml" type="button"><i data-icon="FileDown"></i><span><b>离线可互动单页（.html）</b><small>发给朋友或双击打开，离线也能摸头、招手、歪头和打盹</small></span><i data-icon="Download"></i></button>
  <button data-save="parts" id="saveParts" type="button"><i data-icon="Images"></i><span><b>四格部件原画（PNG）</b><small>保存已去背的 2×2 透明四格图，便于长期归档</small></span><i data-icon="Download"></i></button>
 </dialog>

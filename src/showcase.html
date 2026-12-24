@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MiMepet咪咪之家 / 青蛙</title>
+<style>
+:root{color-scheme:light;--sage:#e1ede0;--edge:#d5e1d2;--moss:#54755a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;color:#000;background:#fffefa;font:17px/1.42 "Times New Roman",SimSun,"Songti SC",serif}
+main{width:min(1000px,94vw,max(720px,calc(160svh - 348px)));margin:14px auto;display:grid;gap:12px}
+header,h1,footer,nav,button,.controls,.guide,#bar,.task{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:14px}
+h1{gap:13px;margin:0;white-space:nowrap;font-size:20px;font-weight:400}
+h1 b{font-size:30px;letter-spacing:-1.45px}
+h1 span{font-size:18px;margin-left:-6px}
+h1 i{height:23px;width:1px;background:#96b49c;transform:rotate(22deg)}
+button{justify-content:center;gap:6px;padding:0 14px;border:0;background:none;border-radius:99px;color:inherit;font:inherit;white-space:nowrap;min-height:40px;cursor:pointer;touch-action:manipulation;transition:background .16s}
+button:hover{background:#eff4ec}
+button[aria-pressed=true]{background:var(--sage)}
+:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+button svg,.guide svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+nav{gap:3px}
+.work button{font-size:16px}
+#scene{height:clamp(235px,calc(100svh - 248px),min(59vw,585px));position:relative;isolation:isolate;overflow:hidden;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ background:radial-gradient(ellipse at 8% 6%,#bdc69c40,transparent 27%),radial-gradient(ellipse at 80% 28%,#fff4d992,transparent 40%),linear-gradient(141deg,#fffdf6 20%,#fffef9 43%,#f7ebd8);/*WALL*/}
+#scene canvas{position:absolute;left:0;top:0;display:block;z-index:2;pointer-events:none;transform-origin:0 0}
+#scene:focus-visible{outline-offset:-3px}
+#msg{position:absolute;inset:45% 0 auto;text-align:center}
+#win{position:absolute;z-index:1;background:#fffefa;overflow:hidden;border:1px solid #ede4d3;border-radius:14px;box-shadow:0 8px 26px #53391c24;cursor:grab;touch-action:none}
+#bar{height:2.6em;gap:.51em;padding:0 1.08em;background:linear-gradient(#fff,#f5f4ed);border-bottom:1px solid #e9e8df}
+#bar i{width:.65em;height:.65em;border-radius:50%;background:#f0917d}
+#bar i:nth-child(2){background:#ecc465}#bar i:nth-child(3){background:#94be91}
+#bar b{margin-left:auto;width:2em;height:.22em;border-radius:1em;background:#b8b9ac}
+#tasks{padding:1.2em 0 0 1.27em;width:44%}
+#tasks strong{display:flex;align-items:center;font-size:1.23em;font-weight:400;gap:.47em}
+#tasks svg{width:1.19em;height:1.19em;fill:#769579;transform:rotate(-17deg)}
+.task{font-size:.97em;padding:0 .18em;gap:.72em;min-height:2.64em;border-bottom:1px solid #eeede6;white-space:nowrap}
+.task input{appearance:none;-webkit-appearance:none;margin:0;width:1.06em;height:1.06em;font-size:inherit;background:white;border:1px solid #c4cebe;border-radius:.3em;cursor:pointer}
+.task input:checked{background:#769579;border-color:#769579}
+.task input:checked:before{content:'';display:block;width:.51em;height:.27em;border:solid white;border-width:0 0 .12em .12em;margin:.19em auto;transform:rotate(-46deg)}
+.task input:checked+span{text-decoration:line-through}
+footer{font-size:16px;min-height:40px}
+.controls{gap:4px;flex-shrink:0}
+.controls button{padding:0 10px}
+.guide{gap:9px;padding-left:8px}
+#auto{margin-left:5px;border:1px solid var(--edge);padding:0 14px}
+#auto svg{width:15px;height:15px}
+#auto[aria-pressed=true] .play,#auto[aria-pressed=false] .pause,#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
+#sound:not(:hover){background:transparent}
+.moves{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;border-top:1px solid #e8e7df;padding-top:9px}
+.moves button{min-height:36px;padding:0 6px;justify-self:center;font-size:16px;width:min(100%,109px)}
+@media(max-width:800px){
+ main{width:95vw;gap:10px}
+ header{flex-direction:column;gap:8px}
+ .work{width:100%;justify-content:space-evenly}
+ #scene{height:clamp(205px,calc(100svh - 280px),66vw)}
+ .moves button{font-size:clamp(14px,2.15vw,16px)}
+ h1{font-size:19px} h1 b{font-size:27px}footer{font-size:15px}
+}
+@media(max-width:610px){
+ main{margin:9px auto;width:96vw;gap:8px}
+ .work{justify-content:space-between;gap:0}
+ .work button{font-size:clamp(13px,3.7vw,16px);min-height:35px;padding:0 2.35vw}
+ h1 span{font-size:16px}
+ #scene{height:clamp(205px,calc(100svh - 348px),83vw);border-radius:16px}
+ footer{flex-direction:column;gap:7px}
+ .guide{padding:2px 1px;gap:6px;font-size:clamp(13px,3.75vw,16px);min-height:27px}
+ .controls button{min-height:36px}
+ .moves{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding-top:6px}
+ .moves button{font-size:clamp(13px,3.7vw,16px);min-height:34px}
+ .moves button:nth-last-child(2){grid-column:2}
+}
+@media(orientation:landscape) and (max-height:565px){
+ main{margin:5px auto;width:97vw;gap:5px}
+ header,footer{flex-direction:row;justify-content:space-between;gap:6px}
+ h1{font-size:15px;gap:9px}h1 b{font-size:21px}h1 span{display:none} h1 i{height:17px}
+ .work{width:auto;gap:2px}
+ .work button,.moves button,.controls button{min-height:30px;padding:0 7px;font-size:14px}
+ .moves{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:1px;padding-top:4px}
+ .moves button:nth-last-child(2){grid-column:auto}
+ #scene{height:clamp(140px,calc(100svh - 165px),390px)}
+ footer{min-height:32px}
+ .guide{font-size:13px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1><b>MiMepet</b><span>咪咪之家</span><i aria-hidden="true"></i>青蛙</h1>
+  <nav class="work" aria-label="工作陪伴">
+   <button data-mode="type">同步敲键</button><button data-mode="gaze">追视鼠标</button>
+   <button data-mode="top">趴在窗上</button><button data-mode="hang">扒住窗沿</button>
+  </nav>
+ </header>
+ <section id="scene" tabindex="0" aria-label="青蛙的互动区" aria-describedby="hint">
+  <div id="win" hidden>
+   <div id="bar"><i></i><i></i><i></i><b></b></div>
+   <div id="tasks">
+    <strong><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="4" cy="14" rx="3.1" ry="4.6"/><ellipse cx="11" cy="7" rx="3.6" ry="4.9"/><ellipse cx="21" cy="7" rx="3.6" ry="4.9"/><ellipse cx="28" cy="14" rx="3.1" ry="4.6"/><path d="M6 23Q7 19 11 16Q16 10 21 16Q26 20 26 24Q26 30 16 28Q5 30 6 23Z"/></svg>今日清单</strong>
+    <label class="task"><input type="checkbox" checked><span>写产品文档</span></label>
+    <label class="task"><input type="checkbox"><span>整理青蛙的照片</span></label>
+    <label class="task"><input type="checkbox"><span>下班陪她玩</span></label>
+   </div>
+  </div>
+  <canvas width="512" height="512" aria-label="青蛙"></canvas>
+  <div id="msg" role="status">青蛙正在过来…</div>
+ </section>
+ <footer>
+  <div class="guide" aria-live="polite">
+   <svg viewBox="0 0 24 24" id="symbol" aria-hidden="true"></svg>
+   <span id="hint"></span>
+  </div>
+  <div class="controls">
+   <button id="sound" aria-label="关闭哈气音效" title="关闭哈气音效" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+   <button id="reset" aria-label="重新播放当前动作" title="重新播放当前动作"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.7 10a8.5 8.5 0 1 1 .7 6M3.5 4v6h6"/></svg></button>
+   <button id="auto" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 4v16l13-8z" fill="currentColor"/><path class="pause" stroke-width="3.5" d="M8 5v14m8 0v14"/></svg><span>静息循环</span></button>
+  </div>
+ </footer>
+ <nav class="moves" aria-label="日常动作">
+  <button data-mode="lick">舔爪子</button><button data-mode="walk">走一走</button>
+  <button data-mode="nap">蜷睡</button><button data-mode="roll">翻肚皮</button>
+  <button data-mode="jump">跳起来</button><button data-mode="knead">踩奶</button>
+  <button data-mode="stretch">伸懒腰</button><button data-mode="sit">坐好</button>
+  <button data-mode="pet">摸摸头</button><button data-mode="wave">招手</button>
+  <button data-mode="tilt">歪头</button><button data-mode="wake">惊醒</button>
+  <button data-mode="ears">飞机耳</button><button data-mode="hiss">棘背龙哈气</button>
+ </nav>
+</main>
+<script>@@PANEL@@</script>
+<script>
+(() => {
+ 'use strict';
+ const by=id=>document.getElementById(id),scene=by('scene'),win=by('win'),cat=scene.querySelector('canvas');
+ const buttons=Array.from(document.querySelectorAll('[data-mode]')),auto=by('auto');
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const stroke={
+  type:'<rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9h.5m3.3 0h.5m3.3 0h.5m3.3 0h.5M6 12h.5m3.3 0h.5m3.3 0h.5M9 15h6"/>',
+  gaze:'<path d="M3 3l6 17 2-7 7-2zm10 10 7 7"/>',
+  move:'<path d="M12 3v18m-9-9h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4m10-8 4 4-4 4"/>',
+  pet:'<path d="M20 10c3-6-4-9-8-3-4-6-11-3-8 3 1 4 8 9 8 9s7-5 8-9Z"/>'
+ };
+ const guides={
+  type:'敲几下键，或点小键盘，青蛙会跟着敲',gaze:'在青蛙附近移动鼠标，看看她的眼睛',
+  hang:'拖动小窗再松手，看看青蛙怎么晃',top:'拖动小窗，看看垂下来的爪子',
+  nap:'她睡着了。轻点一下青蛙，试试叫醒她',
+  hiss:'她炸毛啦，等她缓一缓再摸摸头吧',
+  wake:'吵醒她了，耳朵都变成小飞机了',
+  walk:'她在散步，走累了就会蜷起来睡觉',
+  lick:'青蛙正在舔爪子，一会儿就去散步'
+ };
+ let ready=false,loop=true,action='',anchor='ground',distance=0,replay='';
+ let px=0,py=0,size=0,cx=0,cy=0,wd=0,ht=0,drag=null;
+ let sway=0,velocity=0,lastTime=0,walkFrom=0,walkAt=-1000,walkPlace=0;
+ function layout(){
+  const w=scene.clientWidth,h=scene.clientHeight,high=anchor==='top',hanging=anchor==='hang';
+  if(!w||!h)return;
+  win.hidden=!(high||hanging);
+  if(!win.hidden){
+   size=Math.min(w*(high?.57:.54),h*(high?.93:.755));
+   wd=Math.min(w*.765,h*1.24);
+   ht=Math.min(wd*(high?.475:.66),h*(high?.46:.73));
+   const cornerX=clamp((w-wd)*.5+px,8,w-wd-8);
+   const baseY=high?h*.51:h*.15;
+   const cornerY=clamp(baseY+py,high?size*.37+8:size*.06+5,Math.min(h-ht-7,h-size*(high?.24:.87)-4));
+   px=cornerX-(w-wd)*.5;py=cornerY-baseY;
+   win.style.cssText='left:'+cornerX+'px;top:'+cornerY+'px;width:'+wd+'px;height:'+ht+'px;font-size:'+Math.min(wd/33,ht/13)+'px';
+   cx=cornerX+wd*(high?.53:.638);
+   cy=cornerY-size*(high?.7:.06);
+  } else {
+   // Move the stage's ground anchor before the first stride, then respect exact paw travel.
+   const span=clamp((performance.now()-walkAt)/310,0,1),k=span*span*(3-2*span);
+   const goal=action==='walk'?1:action==='walkRight'?-1:0;
+   walkPlace=walkFrom+(goal-walkFrom)*k;
+   const walkSize=Math.min(w*.487,h*.83),atRest=Math.min(w*.87,h*.877);
+   size=atRest+(walkSize-atRest)*Math.abs(walkPlace);
+   cx=w*.5+walkSize*(.47*walkPlace+.94*distance);
+   cy=h*.905-size*.95;
+  }
+  cat.style.width=cat.style.height=size+'px';
+  cat.style.transform='translate3d('+(cx-size/2)+'px,'+cy+'px,0)';
+ }
+ function show(key){
+  if(action===key)return;
+  if(/^walk/.test(key)||/^walk/.test(action)){walkFrom=walkPlace+distance*2;walkAt=performance.now();distance=0}
+  action=key;
+  const high=key==='top'||key==='hang';
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===key)));
+  by('symbol').innerHTML=stroke[high?'move':key]||stroke.pet;
+  by('hint').textContent=(!loop&&['lick','walk'].includes(key)?'':guides[key])||'点青蛙摸摸头，1.35 秒内连点 5 次会炸毛';
+  layout();
+ }
+ function refresh(){
+  const state=window.petState();
+  if(state?.action)show(state.action);
+ }
+ function setLoop(on){
+  loop=on;
+  auto.setAttribute('aria-pressed',String(loop));
+  auto.title=loop?'暂停静息循环':'从坐姿开始，舔爪、散步、蜷睡';
+  if(loop){replay='';window.actPet('sit')}
+  window.autoPet(loop);
+  refresh();
+ }
+ function choose(key) {
+  if(!ready)return;
+  if(key==='top'||key==='hang'){px=py=0;sway=0;velocity=key==='hang'?.62:.32;layout()}
+  setLoop(false);
+  replay=key;
+  window.actPet(key);
+  refresh();
+ }
+ window.addEventListener('petmove',e=>{
+  const value=e.detail;
+  if(value==='walk'){window.actPet('walk');refresh()}
+  if(value==='stop'){walkPlace+=distance*2;distance=0}
+  if(typeof value==='string'&&value.startsWith('anchor:')){
+   const next=value.slice(7);
+   if(anchor!==next){anchor=next;drag=null;layout()}
+  }
+ });
+ for(const b of buttons)b.onclick=()=>choose(b.dataset.mode);
+ by('reset').onclick=()=>choose(action==='sit'&&replay?replay:action||'sit');
+ auto.onclick=()=>{if(ready)setLoop(!loop)};
+ by('sound').onclick=()=>{
+  const on=window.hissEnabled=!window.hissEnabled;
+  by('sound').setAttribute('aria-pressed',String(on));
+  by('sound').title=on?'关闭哈气音效':'打开哈气音效';
+  by('sound').setAttribute('aria-label',by('sound').title);
+ };
+ function strokeKey(){
+  if(!ready)return;
+  window.tapPet();refresh();
+ }
+ window.addEventListener('keydown',e=>{
+  if(!ready||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(e.key==='Escape'){choose('sit');return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('button,input'))return;
+  if(e.key===' '||e.key==='Enter')e.preventDefault();
+  if(e.key.length===1||e.isComposing||['Backspace','Enter','Delete','Process','Unidentified'].includes(e.key))strokeKey();
+ });
+ scene.addEventListener('pointerdown',e=>{
+  if(!ready||e.button!==0||e.target.closest('label,input'))return;
+  e.preventDefault();scene.focus({preventScroll:true});
+  const {left,top}=scene.getBoundingClientRect();
+  const x=(e.clientX-left-cx)/size,y=(e.clientY-top-cy)/size;
+  const overPet=Math.abs(x)<.5&&y>=0&&y<1&&cat.getContext('2d')
+   .getImageData(Math.floor((x+.5)*cat.width),Math.floor(y*cat.height),1,1).data[3]>24;
+  if(!win.hidden&&win.contains(e.target)&&!overPet){
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+   scene.setPointerCapture(e.pointerId);win.style.cursor='grabbing';
+   return;
+  }
+  if(Math.abs(x)>.49||y<0||y>1)return;
+  if(action==='type'&&y>.65)strokeKey();
+  else{window.actPet('pet');refresh()}
+ });
+ scene.addEventListener('pointermove',e=>{
+  if(!ready)return;
+  if(drag&&drag.id===e.pointerId){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   drag.x=e.clientX;drag.y=e.clientY;
+   const last=px;px+=dx;py+=dy;layout();
+   sway=clamp(sway+(px-last)*3/size,-1,1);
+   win.style.cursor='grabbing';
+  }
+  const bounds=scene.getBoundingClientRect();
+  const x=(e.clientX-bounds.left-cx)/(size*.5),y=(e.clientY-bounds.top-cy-size*.35)/(size*.55);
+  window.pointPet(clamp(x,-1,1),clamp(y,-1,1));
+  scene.style.cursor=Math.abs(x)<.96&&y>-.7&&y<1.15?'pointer':'default';
+ });
+ scene.addEventListener('lostpointercapture',()=>{drag=null;win.style.cursor='grab'});
+ scene.addEventListener('pointerleave',()=>{if(ready&&!drag)window.pointPet(0,0)});
+ new ResizeObserver(layout).observe(scene);
+ function frame(timestamp){
+  const dt=clamp((timestamp-lastTime)/1000,0,.047);lastTime=timestamp;
+  refresh();
+  if(timestamp-walkAt<370)layout();
+  if(!win.hidden){
+   velocity+=(-47*sway-5*velocity)*dt;
+   sway=clamp(sway+velocity*dt,-1,1);
+   window.swingPet(sway);
+  }
+  requestAnimationFrame(frame);
+ }
+ (async()=>{
+  const result=await window.setPet(null,{});
+  if(result===false)throw Error('pet');
+  window.trackWalk(d=>{if(distance!==d){distance=d;layout()}});
+  by('msg').hidden=true;ready=true;
+  setLoop(!matchMedia('(prefers-reduced-motion:reduce)').matches);
+  if(location.hash==='#lick')choose('lick');
+  layout();requestAnimationFrame(frame);
+ })().catch(()=>{by('msg').hidden=false;by('msg').textContent='青蛙还没准备好，请重新打开这个页面。'});
+})();
+</script>
+</body>
+</html>

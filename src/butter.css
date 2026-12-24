@@ -1,0 +1,63 @@
+/* Buttercream garden, drawn at 1586 × 992. Match the stage to the painting. */
+#stageWrap {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;background:#f4eddf}
+#stage.gardenCanvas{height:800px}
+.room.butter{color:#000;font-family:"Times New Roman",SimSun,"Songti SC",serif}
+.butter:not(.outsideRoom){background-size:100% 100%}
+.room.butter .goback,.room.butter .topRight{top:18px}
+.room.butter .goback{left:19px}
+.room.butter .topRight{right:19px;gap:7px}
+.room.butter .topRight button,.room.butter .goback,.room.butter .houseActions{
+ background:#fffef5f2; color:#000; border:1px solid #e5d4b8;
+ box-shadow:0 2px 12px #532a1717;backdrop-filter:blur(10px)
+}
+.room.butter .pill{font-size:16px;padding:8px 13px;min-height:38px}
+.room.butter .topRight .icon{width:38px;height:38px}
+.room.butter .houseActions{bottom:15px;gap:1px;padding:4px 6px}
+.room.butter .houseActions button{font-weight:500;height:40px;font-size:17px;gap:7px;padding:0 16px}
+.room.butter .houseActions button:hover,.room.butter .pill:hover,.room.butter .topRight button:hover{background:#eff3df;color:#000}
+.room.butter .houseActions svg,.room.butter .topRight svg,.room.butter .goback svg{color:#475f40}
+.room.butter .houseActions [data-a=openGift]{background:#faebc4}
+.room.butter .houseActions [data-a=openGift]:hover{background:#f9d88b}
+.room.butter .houseActions [data-a=openGift] svg{color:#714513}
+.room.butter .gate:not(.outside){left:76%;top:12%;width:21%;height:60%}
+.butter:not(.outsideRoom) .housepet{left:58%;bottom:75px}
+.butter:not(.outsideRoom) .petHot{width:356px;height:356px}
+.butter:not(.outsideRoom) .housepet .bubble{top:20%;border-radius:18px;white-space:normal;width:max-content;max-width:350px}
+.butter .feltBoard{position:absolute;inset:0;pointer-events:none;z-index:3}
+.feltArea,.snapshot{position:absolute;pointer-events:auto}
+.feltArea{left:19.5%;top:4.5%;width:48.6%;height:38%;border-radius:26px;color:#fffbec}
+.snapshot{
+ display:block;padding:4px 4px 7px;background:linear-gradient(145deg,#fffdf1,#f8e8cf);
+ border-radius:1px;box-shadow:0 2px 3px #40190166,0 1px 1px #fff9 inset;
+ transform-origin:50% 5%;transform:rotate(var(--tilt));transition:transform .22s,box-shadow .22s
+}
+.snapshot img{height:100%;width:100%;object-fit:cover;object-position:50% 43%;outline:1px solid #66391333;filter:sepia(.09) saturate(.88)}
+.snapshot::before{
+ content:"";width:10px;height:10px;position:absolute;left:calc(50% - 5px);top:-5px;
+ border-radius:50%;background:radial-gradient(circle at 34% 24%,white 2%,var(--pin,#ffcd65) 33%,#79421c 89%);
+ box-shadow:1px 2px 2px #4722088c,0 0 0 1px #f3e7ce66 inset
+}
+.snapshot:nth-child(3n){--pin:#fff4cf}
+.snapshot:nth-child(3n + 1){--pin:#b6c688}
+.snapshot:hover,.snapshot:focus-visible{transform:rotate(0) scale(1.12);z-index:2;box-shadow:0 7px 16px #35160570}
+.butter .giftRow{left:18.7%;bottom:12.6%;width:293px;height:176px;display:block;pointer-events:none;filter:drop-shadow(-3px 5px 3px #80491842)}
+.butter .present{position:absolute;margin:0;pointer-events:auto}
+.butter .parcel{display:block;width:100%;height:100%;pointer-events:none}
+.butter .g0{width:86px;height:100px;left:92px;bottom:0;z-index:2}
+.butter .g1{width:132px;height:140px;left:0;bottom:29px;z-index:0}
+.butter .g2{width:143px;height:120px;left:145px;bottom:13px;z-index:1}
+.butter .present:hover,.butter .present:focus-visible{z-index:3;filter:brightness(1.045)}
+.butter.opening .present.picked{z-index:4}
+.butter.opening .housepet{transition-timing-function:cubic-bezier(.42,0,.3,1)}
+.butter.opening .picked.popped:after{content:"";position:absolute;inset:-10px;border:2px solid #fff3b6;border-radius:45%;box-shadow:0 0 15px #fff9d8}
+.modal.themes{width:920px}
+.themes .swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.themes .swatches img{aspect-ratio:1.6;object-fit:cover;width:100%}
+.themes .swatches span{padding:10px 11px}
+.themes .swatches small{font-size:13px}
+#stageWrap .modal{font-family:"Times New Roman",SimSun,"Songti SC",serif}
+#stageWrap .modal :is(h2,h3,small,p,span,b,label,input,textarea,select,button,code,.storyDate){color:#000}
+#stageWrap .modal .primary{background:#dfead6;color:black;border-color:#bfceb4}
+#stageWrap .modal .primary:hover{background:#c8deba}
+#stageWrap .modal :is(h2,h3){font-family:inherit}
+

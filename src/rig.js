@@ -1,4 +1,4 @@
-// Mi&Me v5 · Unified 4-part paper-puppet animation engine (smooth 60fps, zero deformation).
+// Mi&Me v9 · Time-based character rig and four-part compatibility renderer.
 // Shared by Cover, Free Studio, Desktop Companion, Mi&Me House, Portable HTML, and Native Mac App.
 (function () {
  'use strict';
@@ -169,7 +169,11 @@
   return { sheet: canvas.toDataURL('image/png'), matted: true };
  }
 
+ @@QINGWA@@
+ @@DESKPOSES@@
+ @@COMPANION@@
  async function decode(src) {
+  if (typeof src === "string" && isQingwa(src)) return loadQingwa(src);
   const n = checkPng(src), img = new Image(); img.src = src;
   try { await img.decode(); } catch { fail('图片解码失败，请检查文件是否完整。'); }
   if (n !== img.naturalWidth || n !== img.naturalHeight) fail(bad);
@@ -225,7 +229,7 @@
   return pieces;
  }
 
- const actions = { sit: 0, pet: 1.9, wave: 2.45, tilt: 2.3, stretch: 2.6, jump: 1.48, nap: Infinity };
+ const actions={sit:Infinity,nap:Infinity,hang:Infinity,top:Infinity,lick:4.8,walk:5.2,walkRight:5.2,knead:4.8,roll:4.1,type:4.3,wake:2.64,hiss:2.64,ears:3.1,pet:1.8,wave:2.5,tilt:2.3,stretch:2.65,jump:1.36,gaze:3.25};
  const rad = Math.PI / 180;
  const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
  const mix = (a, b, x) => a + (b - a) * x;
@@ -277,7 +281,8 @@
   ctx.restore();
  }
 
- function render(ctx, pieces, t, act, elapsed, pointer, last, scale = 1, filterOpt = null) {
+ function render(ctx, pieces, t, act, elapsed, pointer, last, scale = 1, filterOpt = null, still = false) {
+  if(pieces.qingwa) return drawQingwa(ctx,pieces,t,act,elapsed,pointer,last,scale,filterOpt,still);
   const [head, body, tail, arm] = pieces;
   const isNap = act === 'nap';
   const napK = isNap ? smooth(elapsed / 0.55) : 0;
@@ -375,63 +380,87 @@
  function create(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) fail('当前浏览器无法显示桌宠。');
-  canvas.width = canvas.height = 820;
+  canvas.width = canvas.height = canvas.closest?.('#greeter,#playCat,main button') ? 900 : 512;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let textures = null, frame = 0, time = 0, then = 0, action = 'sit', start = 0, state = null, from = null, revision = 0, active = true;
+  let loaded = "", textures = null, frame = 0, time = 0, then = 0, action = 'sit', start = 0, state = null, from = null, revision = 0, active = true;
   let filterOpt = { style: 'original', amount: 85 };
   const p = { x: 0, y: 0 }, target = { x: 0, y: 0 };
 
   const tick = now => {
    if (!active || !textures || document.hidden) { frame = 0; then = 0; return; }
-   const playing = action === 'nap' || (time - start < actions[action] + 0.25);
-   if (now - then > (playing && action !== 'nap' ? 15 : 30) || !then) {
-    const step = then ? Math.min(0.055, (now - then) * 0.001) : 0;
+   const playing = action!=="sit" || Math.abs(p.x-target.x)+Math.abs(p.y-target.y)>.002;
+   if (!then || playing && action !== 'nap' || now-then>=29 || time-start<1) {
+    const step = then ? Math.min(0.12, (now - then) * 0.001) : 0;
     then = now; time += step;
-    p.x = mix(p.x, target.x, step * 8); p.y = mix(p.y, target.y, step * 8);
-    state = render(ctx, textures, reduce.matches ? 0 : time, action, time - start, p, from, 1, filterOpt);
+    if(textures.qingwa && Number.isFinite(actions[action]) && time-start>=actions[action]){
+     from=state;action='sit';start=time;
+    }
+    p.x = mix(p.x, target.x, 1-Math.exp(-step*12)); p.y = mix(p.y, target.y, 1-Math.exp(-step*12));
+    state = render(ctx, textures, time, action, time - start, p, from, 1, filterOpt);
    }
-   if (reduce.matches && (!playing || action === 'nap')) { frame = 0; then = 0; return; }
+   applyTravel();
+   if (reduce.matches && time-start>.35 && (!playing || (!Number.isFinite(actions[action])&&action!=='sit'))) { frame = 0; then = 0; return; }
    frame = requestAnimationFrame(tick);
   };
   function wake() { if (active && !frame && textures) frame = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', wake);
   reduce.addEventListener?.('change', wake);
 
-  function perform(key) {
+  let travel=null;
+  function applyTravel(){
+   if(!travel)return;
+   const t=time-start, go=(action==='walk'||action==='walkRight')&&!reduce.matches;
+   const d=go?clamp(Math.min((t-.35)/2,(4.85-t)/2),0,1):0;
+   travel((action==='walkRight'?1:-1)*d);
+  }
+  function perform(key,manual=true) {
    if (!textures) return;
-   const mapped = key === 'play' ? 'jump' : key === 'lick' ? 'pet' : key === 'perch' ? 'sit' : key;
+   const mapped = key === 'play' ? 'jump' : key === 'lick' && !textures.qingwa ? 'pet' : key === 'perch' ? 'sit' : key;
    if (!Object.hasOwn(actions, mapped)) return;
-   from = state; start = time; action = mapped; then = 0; wake();
+   from=state; start=time; action=mapped;
+   if(mapped==='type' && textures.qingwa && manual){
+    const scene=getScene(ctx,textures);
+    for(const offset of [.12,.28,.45,.63,1.04,1.19,1.35,1.54,1.77,2.24,2.43,2.63,2.89,3.16,3.30,3.53,3.75]) scene.desk.tap(time+offset);
+   }
+   applyTravel();wake();
   }
   function setFilter(next) {
    filterOpt = Object.assign({ style: 'original', amount: 85 }, next || {});
-   if (textures) {
-    state = render(ctx, textures, reduce.matches ? 0 : time, action, time - start, p, from, 1, filterOpt);
+   if (textures && active) {
+    state = render(ctx, textures, time, action, time - start, p, from, 1, filterOpt);
    }
   }
   return {
    async set(src, keepAction = false) {
-    const req = ++revision, parts = await decode(src);
+    const req = ++revision;
+    if (keepAction && loaded === src && textures) { wake(); return true; }
+    if (loaded !== src) keepAction = false;
+    const parts = loaded === src && textures ? textures : await decode(src);
     if (req !== revision) return false;
-    textures = parts;
-    if (!keepAction) { action = 'sit'; start = time; from = null; }
-    state = render(ctx, textures, reduce.matches ? 0 : time, action, time - start, p, from, 1, filterOpt);
+    loaded = src; textures = parts;
+    if (!keepAction) { action = 'sit'; start = time; from = null; applyTravel(); }
+    state = render(ctx, textures, time, action, time - start, p, from, 1, filterOpt);
     wake();
     return true;
    },
    perform,
+   strike(delay=0){if(textures?.qingwa){getScene(ctx,textures).desk.tap(time+delay);start=time;wake()}},
+   swing(x){if(textures?.qingwa)getScene(ctx,textures).swing=clamp(x,-1,1)},
+   pose(){return state?.pose||action},
+   special() { return !!textures?.qingwa; },
+   onTravel(fn) {travel = fn;},
    setFilter,
    currentAction() { return action; },
-   point(x, y) { target.x = clamp(x, -1, 1); target.y = clamp(y, -1, 1); },
+   point(x, y) { target.x = clamp(x, -1, 1); target.y = clamp(y, -1, 1);if(reduce.matches){p.x=target.x;p.y=target.y;wake()} },
    pause(value) { active = !value; if (!active) { cancelAnimationFrame(frame); then = frame = 0; } else wake(); },
-   still() {
+   still(unfiltered = false) {
     if (!textures) return null;
     const result = document.createElement('canvas'); result.width = result.height = 1024;
-    render(result.getContext('2d'), textures, 0, 'sit', 1, { x: 0, y: 0 }, null, 1, filterOpt);
+    render(result.getContext('2d'), textures, 0, 'sit', 1, { x: 0, y: 0 }, null, 1, unfiltered ? null : filterOpt, true);
     return result;
    }
   };
  }
 
- window.MiRig = { create, decode, normalizeSheet, render, cssFilter, STYLE_FILTERS };
+ window.MiRig = { create, companion, isQingwa, actions, decode, normalizeSheet, render, cssFilter, STYLE_FILTERS };
 })();
